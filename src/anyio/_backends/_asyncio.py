@@ -559,9 +559,6 @@ class CancelScope(BaseCancelScope):
 
     def cancel(self) -> None:
         if not self._cancel_called:
-            if self._timeout_handle:
-                self._timeout_handle.cancel()
-                self._timeout_handle = None
 
             self._cancel_called = True
             if self._host_task is not None:
