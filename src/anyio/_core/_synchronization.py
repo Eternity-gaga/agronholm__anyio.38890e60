@@ -233,6 +233,8 @@ class LockAdapter(Lock):
 
     def locked(self) -> bool:
         """Return True if the lock is currently held."""
+        if self._internal_lock is None:
+            return False
         return self._lock.locked()
 
     def statistics(self) -> LockStatistics:
