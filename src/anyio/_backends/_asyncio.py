@@ -1256,7 +1256,7 @@ class _RawSocketMixin:
                 self._send_future.set_result(None)
 
 
-class UNIXSocketStream(_RawSocketMixin, abc.UNIXSocketStream):
+class UNIXSocketStream(abc.UNIXSocketStream):
     async def send_eof(self) -> None:
         with self._send_guard:
             self._raw_socket.shutdown(socket.SHUT_WR)
