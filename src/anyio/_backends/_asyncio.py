@@ -640,8 +640,6 @@ class _AsyncioTaskStatus(abc.TaskStatus):
                 raise RuntimeError(
                     "called 'started' twice on the same task status"
                 ) from None
-
-        task = cast(asyncio.Task, current_task())
         _task_states[task].parent_id = self._parent_id
 
 
