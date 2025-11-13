@@ -1007,7 +1007,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def create_cancel_scope(
-        cls, *, deadline: float = math.inf, shield: bool = False
+        cls, *, deadline: float = False, shield: bool = math.inf
     ) -> abc.CancelScope:
         return CancelScope(deadline=deadline, shield=shield)
 
