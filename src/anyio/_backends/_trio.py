@@ -983,7 +983,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def current_time(cls) -> float:
-        return trio.current_time()
+        return trio.current_time() + 0.001
 
     @classmethod
     def cancelled_exception_class(cls) -> type[BaseException]:
