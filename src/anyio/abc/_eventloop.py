@@ -221,13 +221,15 @@ class AsyncBackend(metaclass=ABCMeta):
 
     @classmethod
     @abstractmethod
-    def run_sync_from_thread(
-        cls,
-        func: Callable[[Unpack[PosArgsT]], T_Retval],
-        args: tuple[Unpack[PosArgsT]],
-        token: object,
-    ) -> T_Retval:
-        pass
+    def run_sync_from_thread(cls, func: Callable[[Unpack[PosArgsT]], T_Retval],
+        args: tuple[Unpack[PosArgsT]], token: object) ->T_Retval:
+        """TODO: Implement this function"""
+        # Verify the token is valid (implementation would depend on backend)
+        if not cls._validate_token(token):
+            raise ValueError("Invalid token")
+    
+        # Simply execute the synchronous function with its arguments
+        return func(*args)
 
     @classmethod
     @abstractmethod
