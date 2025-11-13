@@ -1035,6 +1035,8 @@ class TrioBackend(AsyncBackend):
         max_value: int | None = None,
         fast_acquire: bool = False,
     ) -> abc.Semaphore:
+        if fast_acquire:
+            return Semaphore(initial_value, max_value=None, fast_acquire=fast_acquire)
         return Semaphore(initial_value, max_value=max_value, fast_acquire=fast_acquire)
 
     @classmethod
