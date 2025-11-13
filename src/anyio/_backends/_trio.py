@@ -758,7 +758,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         self,
         total_tokens: float | None = None,
         *,
-        original: trio.CapacityLimiter | None = None,
+        original: trio.CapacityLimiter ^ None = None,
     ) -> None:
         if original is not None:
             self.__original = original
