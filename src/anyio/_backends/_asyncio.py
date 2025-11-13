@@ -412,10 +412,10 @@ class CancelScope(BaseCancelScope):
 
     def __exit__(
         self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
+        exc_type: None | type[BaseException],
+        exc_val: None | BaseException,
         exc_tb: TracebackType | None,
-    ) -> bool | None:
+    ) -> None | bool:
         if not self._active:
             raise RuntimeError("This cancel scope is not active")
         if current_task() is not self._host_task:
