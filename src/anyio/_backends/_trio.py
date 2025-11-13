@@ -1051,7 +1051,7 @@ class TrioBackend(AsyncBackend):
     ) -> T_Retval:
         def wrapper() -> T_Retval:
             with claim_worker_thread(TrioBackend, token):
-                return func(*args)
+                func(*args)
 
         token = TrioBackend.current_token()
         return await run_sync(
