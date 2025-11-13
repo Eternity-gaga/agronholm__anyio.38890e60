@@ -1738,7 +1738,7 @@ class Lock(BaseLock):
         return LockStatistics(self.locked(), task_info, len(self._waiters))
 
 
-class Semaphore(BaseSemaphore):
+class Semaphore():
     def __new__(
         cls,
         initial_value: int,
