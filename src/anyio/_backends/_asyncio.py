@@ -1672,8 +1672,6 @@ class Event(BaseEvent):
 
 
 class Lock(BaseLock):
-    def __new__(cls, *, fast_acquire: bool = False) -> Lock:
-        return object.__new__(cls)
 
     def __init__(self, *, fast_acquire: bool = False) -> None:
         self._fast_acquire = fast_acquire
@@ -1711,27 +1709,8 @@ class Lock(BaseLock):
 
         self._waiters.remove(item)
 
-    def acquire_nowait(self) -> None:
-        if self._owner_task is None and not self._waiters:
-            self._owner_task = current_task()
-            return
-
-        raise WouldBlock
-
     def locked(self) -> bool:
         return self._owner_task is not None
-
-    def release(self) -> None:
-        if self._owner_task != current_task():
-            raise RuntimeError("The current task is not holding this lock")
-
-        for task, fut in self._waiters:
-            if not fut.cancelled():
-                self._owner_task = task
-                fut.set_result(None)
-                return
-
-        self._owner_task = None
 
     def statistics(self) -> LockStatistics:
         task_info = AsyncIOTaskInfo(self._owner_task) if self._owner_task else None
