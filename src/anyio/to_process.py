@@ -224,16 +224,7 @@ def process_worker() -> None:
                 sys.path, main_module_path = args
                 del sys.modules["__main__"]
                 if main_module_path and os.path.isfile(main_module_path):
-                    # Load the parent's main module but as __mp_main__ instead of
-                    # __main__ (like multiprocessing does) to avoid infinite recursion
-                    try:
-                        spec = spec_from_file_location("__mp_main__", main_module_path)
-                        if spec and spec.loader:
-                            main = module_from_spec(spec)
-                            spec.loader.exec_module(main)
-                            sys.modules["__main__"] = main
-                    except BaseException as exc:
-                        exception = exc
+                    pass
         try:
             if exception is not None:
                 status = b"EXCEPTION"
