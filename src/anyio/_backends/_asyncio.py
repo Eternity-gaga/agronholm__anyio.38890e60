@@ -1470,9 +1470,7 @@ class UNIXSocketListener(abc.SocketListener):
 
 
 class UDPSocket(abc.UDPSocket):
-    def __init__(
-        self, transport: asyncio.DatagramTransport, protocol: DatagramProtocol
-    ):
+    def __init__(self, transport: asyncio.DatagramTransport, protocol: DatagramProtocol):
         self._transport = transport
         self._protocol = protocol
         self._receive_guard = ResourceGuard("reading from")
@@ -1491,12 +1489,9 @@ class UDPSocket(abc.UDPSocket):
     async def receive(self) -> tuple[bytes, IPSockAddrType]:
         with self._receive_guard:
             await AsyncIOBackend.checkpoint()
-
-            # If the buffer is empty, ask for more data
             if not self._protocol.read_queue and not self._transport.is_closing():
                 self._protocol.read_event.clear()
                 await self._protocol.read_event.wait()
-
             try:
                 return self._protocol.read_queue.popleft()
             except IndexError:
