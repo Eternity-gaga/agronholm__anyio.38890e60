@@ -254,7 +254,14 @@ class BlockingPortal:
             or the exception raised during its execution
 
         """
-        raise NotImplementedError
+        try:
+            result = func(*args, **kwargs)
+            if hasattr(result, '__await__'):
+                future.set_result(None)
+            else:
+                future.set_result(result)
+        except BaseException as exc:
+            future.set_exception(exc)
 
     @overload
     def call(
