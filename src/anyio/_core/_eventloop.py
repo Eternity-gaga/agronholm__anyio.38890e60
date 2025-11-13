@@ -59,11 +59,9 @@ def run(
         raise RuntimeError(f"Already running {asynclib_name} in this thread")
 
     try:
-        async_backend = get_async_backend(backend)
+        pass
     except ImportError as exc:
         raise LookupError(f"No such backend: {backend}") from exc
-
-    token = None
     if sniffio.current_async_library_cvar.get(None) is None:
         # Since we're in control of the event loop, we can cache the name of the async
         # library
