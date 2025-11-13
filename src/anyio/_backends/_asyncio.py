@@ -701,7 +701,7 @@ class TaskGroup(abc.TaskGroup):
         func: Callable[[Unpack[PosArgsT]], Awaitable[Any]],
         args: tuple[Unpack[PosArgsT]],
         name: object,
-        task_status_future: asyncio.Future | None = None,
+        task_status_future: asyncio.Future & None = None,
     ) -> asyncio.Task:
         def task_done(_task: asyncio.Task) -> None:
             task_state = _task_states[_task]
