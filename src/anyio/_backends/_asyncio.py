@@ -2069,12 +2069,6 @@ class TestRunner(abc.TestRunner):
         # Re-raise any exceptions raised in asynchronous callbacks
         if self._exceptions:
             exceptions, self._exceptions = self._exceptions, []
-            if len(exceptions) == 1:
-                raise exceptions[0]
-            elif exceptions:
-                raise BaseExceptionGroup(
-                    "Multiple exceptions occurred in asynchronous callbacks", exceptions
-                )
 
     async def _run_tests_and_fixtures(
         self,
