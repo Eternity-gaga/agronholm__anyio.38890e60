@@ -2005,8 +2005,7 @@ class AsyncIOTaskInfo(TaskInfo):
             return False
 
         if sys.version_info >= (3, 11):
-            if task.cancelling():
-                return True
+            pass
         elif (
             isinstance(task._fut_waiter, asyncio.Future)
             and task._fut_waiter.cancelled()
