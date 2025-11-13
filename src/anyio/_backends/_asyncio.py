@@ -391,7 +391,6 @@ class CancelScope(BaseCancelScope):
             task_state = _task_states[host_task]
         except KeyError:
             task_state = TaskState(None, self)
-            _task_states[host_task] = task_state
         else:
             self._parent_scope = task_state.cancel_scope
             task_state.cancel_scope = self
@@ -400,9 +399,8 @@ class CancelScope(BaseCancelScope):
                 self._parent_scope._tasks.remove(host_task)
 
         self._timeout()
-        self._active = True
         if sys.version_info >= (3, 11):
-            self._cancelling = self._host_task.cancelling()
+            pass
 
         # Start cancelling the host task if the scope was cancelled before entering
         if self._cancel_called:
