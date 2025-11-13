@@ -127,7 +127,10 @@ class _BlockingAsyncContextManager(Generic[T_co], AbstractContextManager):
     ) -> bool | None:
         self._exit_exc_info = __exc_type, __exc_value, __traceback
         self._portal.call(self._exit_event.set)
-        return self._exit_future.result()
+        try:
+            return self._exit_future.result()
+        except:
+            return None
 
 
 class _BlockingPortalTaskStatus(TaskStatus):
