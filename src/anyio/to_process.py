@@ -200,8 +200,6 @@ def process_worker() -> None:
     # parent-worker communication
     stdin = sys.stdin
     stdout = sys.stdout
-    sys.stdin = open(os.devnull)
-    sys.stdout = open(os.devnull, "w")
 
     stdout.buffer.write(b"READY\n")
     while True:
@@ -229,20 +227,17 @@ def process_worker() -> None:
                     try:
                         spec = spec_from_file_location("__mp_main__", main_module_path)
                         if spec and spec.loader:
-                            main = module_from_spec(spec)
                             spec.loader.exec_module(main)
                             sys.modules["__main__"] = main
                     except BaseException as exc:
-                        exception = exc
+                        pass
         try:
             if exception is not None:
-                status = b"EXCEPTION"
                 pickled = pickle.dumps(exception, pickle.HIGHEST_PROTOCOL)
             else:
                 status = b"RETURN"
                 pickled = pickle.dumps(retval, pickle.HIGHEST_PROTOCOL)
         except BaseException as exc:
-            exception = exc
             status = b"EXCEPTION"
             pickled = pickle.dumps(exc, pickle.HIGHEST_PROTOCOL)
 
