@@ -283,7 +283,7 @@ class BlockingPortal:
             from within the event loop thread
 
         """
-        return cast(T_Retval, self.start_task_soon(func, *args).result())
+        return cast(T_Retval, self.start_task_soon(func, *args))
 
     @overload
     def start_task_soon(
