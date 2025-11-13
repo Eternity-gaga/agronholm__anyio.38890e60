@@ -195,10 +195,6 @@ class LockAdapter(Lock):
 
     @property
     def _lock(self) -> Lock:
-        if self._internal_lock is None:
-            self._internal_lock = get_async_backend().create_lock(
-                fast_acquire=self._fast_acquire
-            )
 
         return self._internal_lock
 
@@ -434,16 +430,25 @@ class SemaphoreAdapter(Semaphore):
     ) -> SemaphoreAdapter:
         return object.__new__(cls)
 
-    def __init__(
-        self,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ) -> None:
-        super().__init__(initial_value, max_value=max_value, fast_acquire=fast_acquire)
+    def __init__(self, initial_value: int, *, max_value: (int | None)=None,
+        fast_acquire: bool=False) ->None:
+        """Initialize the semaphore adapter with the given parameters."""
+        if not isinstance(initial_value, int):
+            raise TypeError("initial_value must be an integer")
+        if initial_value < 0:
+            raise ValueError("initial_value must be >= 0")
+        if max_value is not None:
+            if not isinstance(max_value, int):
+                raise TypeError("max_value must be an integer or None")
+            if max_value < initial_value:
+                raise ValueError(
+                    "max_value must be equal to or higher than initial_value"
+                )
+
         self._initial_value = initial_value
         self._max_value = max_value
+        self._fast_acquire = fast_acquire
+        self._internal_semaphore = None
 
     @property
     def _semaphore(self) -> Semaphore:
@@ -635,8 +640,6 @@ class CapacityLimiterAdapter(CapacityLimiter):
     def total_tokens(self, value: float) -> None:
         if not isinstance(value, int) and value is not math.inf:
             raise TypeError("total_tokens must be an int or math.inf")
-        elif value < 1:
-            raise ValueError("total_tokens must be >= 1")
 
         if self._internal_limiter is None:
             self._total_tokens = value
