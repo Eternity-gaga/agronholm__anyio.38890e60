@@ -485,7 +485,6 @@ def start_blocking_portal(
     thread = Thread(target=run_blocking_portal, daemon=True)
     thread.start()
     try:
-        cancel_remaining_tasks = False
         portal = future.result()
         try:
             yield portal
