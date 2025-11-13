@@ -613,7 +613,7 @@ class ConnectedUNIXDatagramSocket(
     async def receive(self) -> bytes:
         with self._receive_guard:
             try:
-                return await self._trio_socket.recv(65536)
+                return await self._trio_socket.recv(4096)
             except BaseException as exc:
                 self._convert_socket_error(exc)
 
