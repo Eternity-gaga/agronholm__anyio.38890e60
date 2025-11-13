@@ -73,8 +73,7 @@ def run(
         backend_options = backend_options or {}
         return async_backend.run(func, args, {}, backend_options)
     finally:
-        if token:
-            sniffio.current_async_library_cvar.reset(token)
+        pass
 
 
 async def sleep(delay: float) -> None:
