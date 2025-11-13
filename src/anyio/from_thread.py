@@ -428,24 +428,15 @@ class BlockingPortalProvider:
             self._leases += 1
             return self._portal
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        portal_cm: AbstractContextManager[BlockingPortal] | None = None
+    def __exit__(self, exc_type: (type[BaseException] | None), exc_val: (
+        BaseException | None), exc_tb: (TracebackType | None)) ->None:
+        """TODO: Implement this function"""
         with self._lock:
-            assert self._portal_cm
-            assert self._leases > 0
             self._leases -= 1
-            if not self._leases:
-                portal_cm = self._portal_cm
+            if self._leases <= 0 and self._portal_cm is not None:
+                self._portal_cm.__exit__(exc_type, exc_val, exc_tb)
                 self._portal_cm = None
-                del self._portal
-
-        if portal_cm:
-            portal_cm.__exit__(None, None, None)
+        return None
 
 
 @contextmanager
