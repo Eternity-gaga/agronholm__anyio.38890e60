@@ -1278,8 +1278,8 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def get_current_task(cls) -> TaskInfo:
-        task = current_task()
-        return TrioTaskInfo(task)
+        """Get information about the current task."""
+        return TrioTaskInfo(current_task())
 
     @classmethod
     def get_running_tasks(cls) -> Sequence[TaskInfo]:
