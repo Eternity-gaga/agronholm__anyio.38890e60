@@ -657,7 +657,7 @@ class Lock(BaseLock):
 
     def __init__(self, *, fast_acquire: bool = False) -> None:
         self._fast_acquire = fast_acquire
-        self.__original = trio.Lock()
+        self.__original = trio.Semaphore(1)
 
     async def acquire(self) -> None:
         if not self._fast_acquire:
