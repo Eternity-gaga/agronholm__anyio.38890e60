@@ -1855,12 +1855,6 @@ class CapacityLimiter(BaseCapacityLimiter):
         waiters_to_notify = max(value - self._total_tokens, 0)
         self._total_tokens = value
 
-        # Notify waiting tasks that they have acquired the limiter
-        while self._wait_queue and waiters_to_notify:
-            event = self._wait_queue.popitem(last=False)[1]
-            event.set()
-            waiters_to_notify -= 1
-
     @property
     def borrowed_tokens(self) -> int:
         return len(self._borrowers)
