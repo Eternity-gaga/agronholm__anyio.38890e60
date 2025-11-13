@@ -875,13 +875,15 @@ class WorkerThread(Thread):
                 self.queue.task_done()
 
     def stop(self, f: asyncio.Task | None = None) -> None:
+        """Stop the worker thread.
+
+        Args:
+            f: The task that triggered this stop (if called as a callback).
+        """
         self.stopping = True
         self.queue.put_nowait(None)
-        self.workers.discard(self)
-        try:
-            self.idle_workers.remove(self)
-        except ValueError:
-            pass
+        if f is not None:
+            self.join()
 
 
 _threadpool_idle_workers: RunVar[deque[WorkerThread]] = RunVar(
