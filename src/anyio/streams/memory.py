@@ -170,13 +170,10 @@ class MemoryObjectReceiveStream(Generic[T_co], ObjectReceiveStream[T_co]):
     def __enter__(self) -> MemoryObjectReceiveStream[T_co]:
         return self
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        self.close()
+    def __exit__(self, exc_type: (type[BaseException] | None), exc_val: (
+        BaseException | None), exc_tb: (TracebackType | None)) ->None:
+        """TODO: Implement this function"""
+        pass
 
     def __del__(self) -> None:
         if not self._closed:
