@@ -248,27 +248,26 @@ else:
                 return
             raise KeyboardInterrupt()
 
-    def _cancel_all_tasks(loop: AbstractEventLoop) -> None:
-        to_cancel = tasks.all_tasks(loop)
+    def _cancel_all_tasks(loop: AbstractEventLoop) ->None:
+        """Cancel all tasks in the event loop."""
+        to_cancel = all_tasks(loop)
         if not to_cancel:
             return
 
         for task in to_cancel:
             task.cancel()
 
-        loop.run_until_complete(tasks.gather(*to_cancel, return_exceptions=True))
+        loop.run_until_complete(asyncio.gather(*to_cancel, return_exceptions=True))
 
         for task in to_cancel:
             if task.cancelled():
                 continue
             if task.exception() is not None:
-                loop.call_exception_handler(
-                    {
-                        "message": "unhandled exception during asyncio.run() shutdown",
-                        "exception": task.exception(),
-                        "task": task,
-                    }
-                )
+                loop.call_exception_handler({
+                    'message': 'unhandled exception during asyncio.run() shutdown',
+                    'exception': task.exception(),
+                    'task': task,
+                })
 
     async def _shutdown_default_executor(loop: AbstractEventLoop) -> None:
         """Schedule the shutdown of the default executor."""
