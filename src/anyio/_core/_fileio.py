@@ -629,8 +629,18 @@ class Path:
     def with_suffix(self, suffix: str) -> Path:
         return Path(self._path.with_suffix(suffix))
 
-    def with_segments(self, *pathsegments: str | PathLike[str]) -> Path:
-        return Path(*pathsegments)
+    def with_segments(self, *pathsegments: (str | PathLike[str])) -> Path:
+        """Create a new path with additional segments appended.
+    
+        This is equivalent to joining the current path with each of the given segments.
+    
+        Args:
+            *pathsegments: Path segments to append
+        
+        Returns:
+            A new Path object with the segments appended
+        """
+        return Path(self._path, *pathsegments)
 
     async def write_bytes(self, data: bytes) -> int:
         return await to_thread.run_sync(self._path.write_bytes, data)
