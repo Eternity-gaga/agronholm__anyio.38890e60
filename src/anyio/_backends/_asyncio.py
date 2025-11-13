@@ -1954,11 +1954,10 @@ class _SignalReceiver:
         if not self._future.done():
             self._future.set_result(None)
 
-    def __enter__(self) -> _SignalReceiver:
-        for sig in set(self._signals):
-            self._loop.add_signal_handler(sig, self._deliver, sig)
+    def __enter__(self) ->_SignalReceiver:
+        for sig in self._signals:
+            self._loop.add_signal_handler(sig, partial(self._deliver, sig))
             self._handled_signals.add(sig)
-
         return self
 
     def __exit__(
