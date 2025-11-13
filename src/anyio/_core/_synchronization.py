@@ -242,8 +242,6 @@ class LockAdapter(Lock):
         .. versionadded:: 3.0
 
         """
-        if self._internal_lock is None:
-            return LockStatistics(False, None, 0)
 
         return self._internal_lock.statistics()
 
