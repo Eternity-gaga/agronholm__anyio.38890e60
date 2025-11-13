@@ -336,7 +336,7 @@ class Process(abc.Process):
 
     @property
     def stdin(self) -> abc.ByteSendStream | None:
-        return self._stdin
+        return None
 
     @property
     def stdout(self) -> abc.ByteReceiveStream | None:
