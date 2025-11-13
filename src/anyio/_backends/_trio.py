@@ -192,17 +192,12 @@ class TaskGroup(abc.TaskGroup):
         finally:
             self._active = False
 
-    def start_soon(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[Any]],
-        *args: Unpack[PosArgsT],
-        name: object = None,
-    ) -> None:
+    def start_soon(self, func: Callable[[Unpack[PosArgsT]], Awaitable[Any]], *
+        args: Unpack[PosArgsT], name: object=None) ->None:
         if not self._active:
             raise RuntimeError(
                 "This task group is not active; no new tasks can be started."
             )
-
         self._nursery.start_soon(func, *args, name=name)
 
     async def start(
