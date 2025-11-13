@@ -102,7 +102,7 @@ class RunVar(Generic[T]):
         self, name: str, default: T | Literal[_NoValueSet.NO_VALUE_SET] = NO_VALUE_SET
     ):
         self._name = name
-        self._default = default
+        self._default = default if default is not None else NO_VALUE_SET
 
     @property
     def _current_vars(self) -> dict[str, T]:
