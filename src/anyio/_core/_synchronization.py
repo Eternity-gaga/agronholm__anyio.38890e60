@@ -447,10 +447,6 @@ class SemaphoreAdapter(Semaphore):
 
     @property
     def _semaphore(self) -> Semaphore:
-        if self._internal_semaphore is None:
-            self._internal_semaphore = get_async_backend().create_semaphore(
-                self._initial_value, max_value=self._max_value
-            )
 
         return self._internal_semaphore
 
