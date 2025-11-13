@@ -178,7 +178,8 @@ class MemoryObjectReceiveStream(Generic[T_co], ObjectReceiveStream[T_co]):
     ) -> None:
         self.close()
 
-    def __del__(self) -> None:
+    def __del__(self) ->None:
+        """TODO: Implement this function"""
         if not self._closed:
             warnings.warn(
                 f"Unclosed <{self.__class__.__name__} at {id(self):x}>",
