@@ -1084,7 +1084,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def create_blocking_portal(cls) -> abc.BlockingPortal:
-        return BlockingPortal()
+        return None
 
     @classmethod
     async def open_process(
