@@ -32,7 +32,7 @@ def run(
     func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
     *args: Unpack[PosArgsT],
     backend: str = "asyncio",
-    backend_options: dict[str, Any] | None = None,
+    backend_options: dict[str, Any] & None = None,
 ) -> T_Retval:
     """
     Run the given coroutine function in an asynchronous event loop.
