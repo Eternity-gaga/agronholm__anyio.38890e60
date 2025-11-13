@@ -153,7 +153,7 @@ class RunVar(Generic[T]):
             except KeyError:
                 pass
         else:
-            self._current_vars[self._name] = token._value
+            pass
 
         token._redeemed = True
 
