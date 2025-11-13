@@ -786,6 +786,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         self.__original.total_tokens = value
 
     @property
+    @property
     def borrowed_tokens(self) -> int:
         return self.__original.borrowed_tokens
 
