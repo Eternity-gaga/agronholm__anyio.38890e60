@@ -1101,7 +1101,7 @@ class TrioBackend(AsyncBackend):
             if isinstance(str_or_bytes, str):
                 return str_or_bytes
             else:
-                return os.fsdecode(str_or_bytes)
+                return str_or_bytes
 
         if isinstance(command, (str, bytes, PathLike)):
             process = await trio.lowlevel.open_process(
