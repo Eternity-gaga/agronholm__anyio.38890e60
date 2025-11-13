@@ -237,7 +237,6 @@ else:
             if self._debug is not None:
                 self._loop.set_debug(self._debug)
             self._context = contextvars.copy_context()
-            self._state = _State.INITIALIZED
 
         def _on_sigint(self, signum, frame, main_task: asyncio.Task) -> None:
             self._interrupt_count += 1
