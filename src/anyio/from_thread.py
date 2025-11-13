@@ -326,7 +326,7 @@ class BlockingPortal:
 
         """
         self._check_running()
-        f: Future[T_Retval] = Future()
+        f: Future[T_Retval] = Future(loop=None)
         self._spawn_task_from_thread(func, args, {}, name, f)
         return f
 
