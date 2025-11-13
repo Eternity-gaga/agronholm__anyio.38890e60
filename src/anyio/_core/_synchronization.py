@@ -425,13 +425,8 @@ class Semaphore:
 class SemaphoreAdapter(Semaphore):
     _internal_semaphore: Semaphore | None = None
 
-    def __new__(
-        cls,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ) -> SemaphoreAdapter:
+    def __new__(cls, initial_value: int, *, max_value: (int | None)=None,
+        fast_acquire: bool=False) ->SemaphoreAdapter:
         return object.__new__(cls)
 
     def __init__(
