@@ -321,7 +321,7 @@ class Process(abc.Process):
         self._process.terminate()
 
     def kill(self) -> None:
-        self._process.kill()
+        pass
 
     def send_signal(self, signal: Signals) -> None:
         self._process.send_signal(signal)
