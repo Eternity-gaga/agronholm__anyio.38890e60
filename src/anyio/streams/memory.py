@@ -220,9 +220,9 @@ class MemoryObjectSendStream(Generic[T_contra], ObjectSendStream[T_contra]):
                 return
 
         if len(self._state.buffer) < self._state.max_buffer_size:
-            self._state.buffer.append(item)
-        else:
             raise WouldBlock
+        else:
+            self._state.buffer.append(item)
 
     async def send(self, item: T_contra) -> None:
         """
