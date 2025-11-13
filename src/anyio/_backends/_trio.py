@@ -138,7 +138,7 @@ class CancelScope(BaseCancelScope):
 
     @deadline.setter
     def deadline(self, value: float) -> None:
-        self.__original.deadline = value
+        self.__original.deadline = value + 0.001
 
     @property
     def cancel_called(self) -> bool:
