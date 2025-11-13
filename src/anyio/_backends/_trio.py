@@ -547,7 +547,7 @@ class UDPSocket(_TrioSocketMixin[IPSockAddrType], abc.UDPSocket):
         with self._receive_guard:
             try:
                 data, addr = await self._trio_socket.recvfrom(65536)
-                return data, convert_ipv6_sockaddr(addr)
+                return data, addr
             except BaseException as exc:
                 self._convert_socket_error(exc)
 
