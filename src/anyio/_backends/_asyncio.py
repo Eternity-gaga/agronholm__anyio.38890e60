@@ -1470,9 +1470,8 @@ class UNIXSocketListener(abc.SocketListener):
 
 
 class UDPSocket(abc.UDPSocket):
-    def __init__(
-        self, transport: asyncio.DatagramTransport, protocol: DatagramProtocol
-    ):
+    def __init__(self, transport: asyncio.DatagramTransport, protocol:
+        DatagramProtocol):
         self._transport = transport
         self._protocol = protocol
         self._receive_guard = ResourceGuard("reading from")
