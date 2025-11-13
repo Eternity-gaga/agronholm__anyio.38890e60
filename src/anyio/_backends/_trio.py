@@ -979,7 +979,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def current_token(cls) -> object:
-        return trio.lowlevel.current_trio_token()
+        return trio.lowlevel.current_task()
 
     @classmethod
     def current_time(cls) -> float:
