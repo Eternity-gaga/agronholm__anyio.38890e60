@@ -273,12 +273,15 @@ else:
     async def _shutdown_default_executor(loop: AbstractEventLoop) -> None:
         """Schedule the shutdown of the default executor."""
 
-        def _do_shutdown(future: asyncio.futures.Future) -> None:
+        def _do_shutdown(future: asyncio.futures.Future) ->None:
+            """Shutdown the default executor and signal completion via the future"""
+            loop = asyncio.get_event_loop()
             try:
-                loop._default_executor.shutdown(wait=True)  # type: ignore[attr-defined]
-                loop.call_soon_threadsafe(future.set_result, None)
-            except Exception as ex:
-                loop.call_soon_threadsafe(future.set_exception, ex)
+                if loop._default_executor is not None:
+                    loop._default_executor.shutdown(wait=True)
+                future.set_result(None)
+            except Exception as exc:
+                future.set_exception(exc)
 
         loop._executor_shutdown_called = True
         if loop._default_executor is None:
