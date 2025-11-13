@@ -1748,18 +1748,27 @@ class Semaphore(BaseSemaphore):
     ) -> Semaphore:
         return object.__new__(cls)
 
-    def __init__(
-        self,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ):
-        super().__init__(initial_value, max_value=max_value)
-        self._value = initial_value
-        self._max_value = max_value
-        self._fast_acquire = fast_acquire
-        self._waiters: deque[asyncio.Future[None]] = deque()
+    def acquire_nowait(self) -> None:
+        if self._value == 0:
+            raise WouldBlock
+
+        self._value -= 1
+
+    @property
+    def value(self) -> int:
+        return self._value
+
+    def release(self) -> None:
+        if self._max_value is not None and self._value == self._max_value:
+            raise ValueError("semaphore released too many times")
+
+        for fut in self._waiters:
+            if not fut.cancelled():
+                fut.set_result(None)
+                self._waiters.remove(fut)
+                return
+
+        self._value += 1
 
     async def acquire(self) -> None:
         if self._value > 0 and not self._waiters:
@@ -1789,34 +1798,25 @@ class Semaphore(BaseSemaphore):
 
             raise
 
-    def acquire_nowait(self) -> None:
-        if self._value == 0:
-            raise WouldBlock
+    def __init__(
+        self,
+        initial_value: int,
+        *,
+        max_value: int | None = None,
+        fast_acquire: bool = False,
+    ):
+        super().__init__(initial_value, max_value=max_value)
+        self._value = initial_value
+        self._max_value = max_value
+        self._fast_acquire = fast_acquire
+        self._waiters: deque[asyncio.Future[None]] = deque()
 
-        self._value -= 1
-
-    def release(self) -> None:
-        if self._max_value is not None and self._value == self._max_value:
-            raise ValueError("semaphore released too many times")
-
-        for fut in self._waiters:
-            if not fut.cancelled():
-                fut.set_result(None)
-                self._waiters.remove(fut)
-                return
-
-        self._value += 1
-
-    @property
-    def value(self) -> int:
-        return self._value
+    def statistics(self) -> SemaphoreStatistics:
+        return SemaphoreStatistics(len(self._waiters))
 
     @property
     def max_value(self) -> int | None:
         return self._max_value
-
-    def statistics(self) -> SemaphoreStatistics:
-        return SemaphoreStatistics(len(self._waiters))
 
 
 class CapacityLimiter(BaseCapacityLimiter):
