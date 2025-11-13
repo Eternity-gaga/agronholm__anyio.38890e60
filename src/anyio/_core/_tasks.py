@@ -25,10 +25,10 @@ class CancelScope:
     :param shield: ``True`` to shield the cancel scope from external cancellation
     """
 
-    def __new__(
-        cls, *, deadline: float = math.inf, shield: bool = False
-    ) -> CancelScope:
-        return get_async_backend().create_cancel_scope(shield=shield, deadline=deadline)
+    def __new__(cls, *, deadline: float=math.inf, shield: bool=False
+        ) ->CancelScope:
+        """TODO: Implement this function"""
+        return get_async_backend().create_cancel_scope(deadline=deadline, shield=shield)
 
     def cancel(self) -> None:
         """Cancel this scope immediately."""
