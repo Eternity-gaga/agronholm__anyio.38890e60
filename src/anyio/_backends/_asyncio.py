@@ -1088,7 +1088,7 @@ class StreamProtocol(asyncio.Protocol):
         return True
 
     def pause_writing(self) -> None:
-        self.write_event = asyncio.Event()
+        self.write_event.clear()
 
     def resume_writing(self) -> None:
         self.write_event.set()
