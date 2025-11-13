@@ -954,7 +954,7 @@ class Process(abc.Process):
     _stdout: StreamReaderWrapper | None
     _stderr: StreamReaderWrapper | None
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         with CancelScope(shield=True):
             if self._stdin:
                 await self._stdin.aclose()
@@ -962,46 +962,44 @@ class Process(abc.Process):
                 await self._stdout.aclose()
             if self._stderr:
                 await self._stderr.aclose()
-
         try:
             await self.wait()
         except BaseException:
             self.kill()
             with CancelScope(shield=True):
                 await self.wait()
-
             raise
 
-    async def wait(self) -> int:
+    async def wait(self) ->int:
         return await self._process.wait()
 
-    def terminate(self) -> None:
+    def terminate(self) ->None:
         self._process.terminate()
 
-    def kill(self) -> None:
+    def kill(self) ->None:
         self._process.kill()
 
-    def send_signal(self, signal: int) -> None:
+    def send_signal(self, signal: int) ->None:
         self._process.send_signal(signal)
 
     @property
-    def pid(self) -> int:
+    def pid(self) ->int:
         return self._process.pid
 
     @property
-    def returncode(self) -> int | None:
+    def returncode(self) ->(int | None):
         return self._process.returncode
 
     @property
-    def stdin(self) -> abc.ByteSendStream | None:
+    def stdin(self) ->(abc.ByteSendStream | None):
         return self._stdin
 
     @property
-    def stdout(self) -> abc.ByteReceiveStream | None:
+    def stdout(self) ->(abc.ByteReceiveStream | None):
         return self._stdout
 
     @property
-    def stderr(self) -> abc.ByteReceiveStream | None:
+    def stderr(self) ->(abc.ByteReceiveStream | None):
         return self._stderr
 
 
