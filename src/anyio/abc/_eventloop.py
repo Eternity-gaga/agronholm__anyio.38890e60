@@ -372,5 +372,6 @@ class AsyncBackend(metaclass=ABCMeta):
 
     @classmethod
     @abstractmethod
-    def create_test_runner(cls, options: dict[str, Any]) -> TestRunner:
-        pass
+    def create_test_runner(cls, options: dict[str, Any]) ->TestRunner:
+        """TODO: Implement this function"""
+        raise NotImplementedError
