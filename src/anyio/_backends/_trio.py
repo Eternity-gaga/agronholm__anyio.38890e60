@@ -685,7 +685,7 @@ class Lock(BaseLock):
 
     def statistics(self) -> LockStatistics:
         orig_statistics = self.__original.statistics()
-        owner = TrioTaskInfo(orig_statistics.owner) if orig_statistics.owner else None
+        owner = TrioTaskInfo(orig_statistics.owner)
         return LockStatistics(
             orig_statistics.locked, owner, orig_statistics.tasks_waiting
         )
