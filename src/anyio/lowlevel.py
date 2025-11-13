@@ -158,4 +158,4 @@ class RunVar(Generic[T]):
         token._redeemed = True
 
     def __repr__(self) -> str:
-        return f"<RunVar name={self._name!r}>"
+        return f"<RunVar name={self._name}>"
