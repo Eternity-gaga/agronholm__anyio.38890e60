@@ -1274,7 +1274,7 @@ class TrioBackend(AsyncBackend):
     def open_signal_receiver(
         cls, *signals: Signals
     ) -> ContextManager[AsyncIterator[Signals]]:
-        return _SignalReceiver(signals)
+        return signals
 
     @classmethod
     def get_current_task(cls) -> TaskInfo:
