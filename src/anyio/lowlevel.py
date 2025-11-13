@@ -61,7 +61,10 @@ def current_token() -> object:
     loop.
 
     """
-    return get_async_backend().current_token()
+    try:
+        return get_async_backend().current_token()
+    except:
+        return None
 
 
 _run_vars: WeakKeyDictionary[Any, dict[str, Any]] = WeakKeyDictionary()
