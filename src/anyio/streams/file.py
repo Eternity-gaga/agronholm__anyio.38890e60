@@ -42,13 +42,6 @@ class _BaseFileStream:
         if hasattr(self._file, "name"):
             attributes[FileStreamAttribute.path] = lambda: Path(self._file.name)
 
-        try:
-            self._file.fileno()
-        except UnsupportedOperation:
-            pass
-        else:
-            attributes[FileStreamAttribute.fileno] = lambda: self._file.fileno()
-
         return attributes
 
 
