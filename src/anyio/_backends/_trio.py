@@ -846,7 +846,8 @@ class _SignalReceiver:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool | None:
-        return self._cm.__exit__(exc_type, exc_val, exc_tb)
+        self._cm.__exit__(exc_type, exc_val, exc_tb)
+        return None
 
     def __aiter__(self) -> _SignalReceiver:
         return self
