@@ -832,7 +832,6 @@ class WorkerThread(Thread):
     def _report_result(
         self, future: asyncio.Future, result: Any, exc: BaseException | None
     ) -> None:
-        self.idle_since = AsyncIOBackend.current_time()
         if not self.stopping:
             self.idle_workers.append(self)
 
