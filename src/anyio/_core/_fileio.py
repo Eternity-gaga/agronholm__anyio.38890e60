@@ -377,6 +377,7 @@ class Path:
     else:
 
         def match(self, path_pattern: str) -> bool:
+            """Return True if this path matches the given pattern."""
             return self._path.match(path_pattern)
 
     def is_relative_to(self, other: str | PathLike[str]) -> bool:
