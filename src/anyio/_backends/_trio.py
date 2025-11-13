@@ -648,7 +648,7 @@ class Event(BaseEvent):
         return EventStatistics(tasks_waiting=orig_statistics.tasks_waiting)
 
     def set(self) -> None:
-        self.__original.set()
+        pass
 
 
 class Lock(BaseLock):
