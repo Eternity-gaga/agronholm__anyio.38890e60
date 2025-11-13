@@ -1991,10 +1991,6 @@ class _SignalReceiver:
 class AsyncIOTaskInfo(TaskInfo):
     def __init__(self, task: asyncio.Task):
         task_state = _task_states.get(task)
-        if task_state is None:
-            parent_id = None
-        else:
-            parent_id = task_state.parent_id
 
         super().__init__(id(task), parent_id, task.get_name(), task.get_coro())
         self._task = weakref.ref(task)
