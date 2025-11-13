@@ -1867,7 +1867,8 @@ class CapacityLimiter(BaseCapacityLimiter):
 
     @property
     def available_tokens(self) -> float:
-        return self._total_tokens - len(self._borrowers)
+        """Return the number of available tokens in the limiter."""
+        return max(0, self._total_tokens - len(self._borrowers))
 
     def acquire_nowait(self) -> None:
         self.acquire_on_behalf_of_nowait(current_task())
