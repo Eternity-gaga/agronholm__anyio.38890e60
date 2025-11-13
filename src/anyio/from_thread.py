@@ -209,10 +209,9 @@ class BlockingPortal:
             retval_or_awaitable = func(*args, **kwargs)
             if isawaitable(retval_or_awaitable):
                 with CancelScope() as scope:
+                    future.add_done_callback(callback)
                     if future.cancelled():
                         scope.cancel()
-                    else:
-                        future.add_done_callback(callback)
 
                     retval = await retval_or_awaitable
             else:
