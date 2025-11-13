@@ -982,8 +982,14 @@ class TrioBackend(AsyncBackend):
         return trio.lowlevel.current_trio_token()
 
     @classmethod
-    def current_time(cls) -> float:
-        return trio.current_time()
+    @classmethod
+        def current_time(cls) -> float:
+            """Return the current time according to the event loop's clock.
+        
+            Returns:
+                float: The current time in seconds.
+            """
+            return trio.current_time()
 
     @classmethod
     def cancelled_exception_class(cls) -> type[BaseException]:
