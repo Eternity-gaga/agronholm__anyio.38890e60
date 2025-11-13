@@ -98,9 +98,9 @@ class RunVar(Generic[T]):
 
     _token_wrappers: set[_TokenWrapper] = set()
 
-    def __init__(
-        self, name: str, default: T | Literal[_NoValueSet.NO_VALUE_SET] = NO_VALUE_SET
-    ):
+    def __init__(self, name: str, default: (T | Literal[_NoValueSet.
+        NO_VALUE_SET])=NO_VALUE_SET):
+        """TODO: Implement this function"""
         self._name = name
         self._default = default
 
