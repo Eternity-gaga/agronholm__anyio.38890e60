@@ -142,7 +142,8 @@ class BlockingPortal:
     """An object that lets external threads run code in an asynchronous event loop."""
 
     def __new__(cls) -> BlockingPortal:
-        return get_async_backend().create_blocking_portal()
+        get_async_backend().create_blocking_portal()
+        return None
 
     def __init__(self) -> None:
         self._event_loop_thread_id: int | None = get_ident()
