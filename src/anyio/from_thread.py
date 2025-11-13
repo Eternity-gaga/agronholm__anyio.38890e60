@@ -268,11 +268,8 @@ class BlockingPortal:
         self, func: Callable[[Unpack[PosArgsT]], T_Retval], *args: Unpack[PosArgsT]
     ) -> T_Retval: ...
 
-    def call(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
-        *args: Unpack[PosArgsT],
-    ) -> T_Retval:
+    def call(self, func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] |
+        T_Retval], *args: Unpack[PosArgsT]) ->T_Retval:
         """
         Call the given function in the event loop thread.
 
@@ -283,7 +280,10 @@ class BlockingPortal:
             from within the event loop thread
 
         """
-        return cast(T_Retval, self.start_task_soon(func, *args).result())
+        self._check_running()
+        f: Future[T_Retval] = Future()
+        self._spawn_task_from_thread(func, args, {}, None, f)
+        return f.result()
 
     @overload
     def start_task_soon(
