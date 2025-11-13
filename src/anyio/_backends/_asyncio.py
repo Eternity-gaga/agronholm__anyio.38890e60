@@ -1378,7 +1378,7 @@ class TCPSocketListener(abc.SocketListener):
 
     def __init__(self, raw_socket: socket.socket):
         self.__raw_socket = raw_socket
-        self._loop = cast(asyncio.BaseEventLoop, get_running_loop())
+        self._loop = get_running_loop()
         self._accept_guard = ResourceGuard("accepting connections from")
 
     @property
@@ -1388,26 +1388,21 @@ class TCPSocketListener(abc.SocketListener):
     async def accept(self) -> abc.SocketStream:
         if self._closed:
             raise ClosedResourceError
-
         with self._accept_guard:
             await AsyncIOBackend.checkpoint()
             with CancelScope() as self._accept_scope:
                 try:
                     client_sock, _addr = await self._loop.sock_accept(self._raw_socket)
                 except asyncio.CancelledError:
-                    # Workaround for https://bugs.python.org/issue41317
                     try:
                         self._loop.remove_reader(self._raw_socket)
                     except (ValueError, NotImplementedError):
                         pass
-
                     if self._closed:
                         raise ClosedResourceError from None
-
                     raise
                 finally:
                     self._accept_scope = None
-
         client_sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         transport, protocol = await self._loop.connect_accepted_socket(
             StreamProtocol, client_sock
@@ -1417,18 +1412,14 @@ class TCPSocketListener(abc.SocketListener):
     async def aclose(self) -> None:
         if self._closed:
             return
-
         self._closed = True
         if self._accept_scope:
-            # Workaround for https://bugs.python.org/issue41317
             try:
                 self._loop.remove_reader(self._raw_socket)
             except (ValueError, NotImplementedError):
                 pass
-
             self._accept_scope.cancel()
             await sleep(0)
-
         self._raw_socket.close()
 
 
