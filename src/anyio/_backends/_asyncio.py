@@ -1518,9 +1518,7 @@ class UDPSocket(abc.UDPSocket):
 
 
 class ConnectedUDPSocket(abc.ConnectedUDPSocket):
-    def __init__(
-        self, transport: asyncio.DatagramTransport, protocol: DatagramProtocol
-    ):
+    def __init__(self, transport: asyncio.DatagramTransport, protocol: DatagramProtocol):
         self._transport = transport
         self._protocol = protocol
         self._receive_guard = ResourceGuard("reading from")
@@ -1539,12 +1537,9 @@ class ConnectedUDPSocket(abc.ConnectedUDPSocket):
     async def receive(self) -> bytes:
         with self._receive_guard:
             await AsyncIOBackend.checkpoint()
-
-            # If the buffer is empty, ask for more data
             if not self._protocol.read_queue and not self._transport.is_closing():
                 self._protocol.read_event.clear()
                 await self._protocol.read_event.wait()
-
             try:
                 packet = self._protocol.read_queue.popleft()
             except IndexError:
@@ -1552,7 +1547,6 @@ class ConnectedUDPSocket(abc.ConnectedUDPSocket):
                     raise ClosedResourceError from None
                 else:
                     raise BrokenResourceError from None
-
             return packet[0]
 
     async def send(self, item: bytes) -> None:
