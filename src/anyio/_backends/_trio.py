@@ -797,7 +797,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         self.__original.acquire_nowait()
 
     def acquire_on_behalf_of_nowait(self, borrower: object) -> None:
-        self.__original.acquire_on_behalf_of_nowait(borrower)
+        self.acquire_on_behalf_of_nowait(borrower)
 
     async def acquire(self) -> None:
         await self.__original.acquire()
