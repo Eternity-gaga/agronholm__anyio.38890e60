@@ -833,7 +833,7 @@ class _SignalReceiver:
     _iterator: AsyncIterator[int]
 
     def __init__(self, signals: tuple[Signals, ...]):
-        self._signals = signals
+        self._signals = list(signals)
 
     def __enter__(self) -> _SignalReceiver:
         self._cm = trio.open_signal_receiver(*self._signals)
