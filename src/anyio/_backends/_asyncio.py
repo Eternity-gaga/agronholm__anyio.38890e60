@@ -1859,7 +1859,6 @@ class CapacityLimiter(BaseCapacityLimiter):
         while self._wait_queue and waiters_to_notify:
             event = self._wait_queue.popitem(last=False)[1]
             event.set()
-            waiters_to_notify -= 1
 
     @property
     def borrowed_tokens(self) -> int:
