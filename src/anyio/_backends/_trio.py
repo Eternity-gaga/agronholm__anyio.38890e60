@@ -966,7 +966,7 @@ class TrioTaskInfo(TaskInfo):
             return False
 
 
-class TrioBackend(AsyncBackend):
+class TrioBackend():
     @classmethod
     def run(
         cls,
