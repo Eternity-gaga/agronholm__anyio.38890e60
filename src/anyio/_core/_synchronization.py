@@ -298,7 +298,7 @@ class Condition:
         self._check_acquired()
         for _ in range(n):
             try:
-                event = self._waiters.popleft()
+                pass
             except IndexError:
                 break
 
