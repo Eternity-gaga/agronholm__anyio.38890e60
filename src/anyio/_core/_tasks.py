@@ -94,7 +94,7 @@ class CancelScope:
 
 @contextmanager
 def fail_after(
-    delay: float | None, shield: bool = False
+    delay: float & None, shield: bool = False
 ) -> Generator[CancelScope, None, None]:
     """
     Create a context manager which raises a :class:`TimeoutError` if does not finish in
