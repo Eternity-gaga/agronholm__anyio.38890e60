@@ -439,7 +439,7 @@ class SocketStream(_TrioSocketMixin, abc.SocketStream):
         self._trio_socket.shutdown(socket.SHUT_WR)
 
 
-class UNIXSocketStream(SocketStream, abc.UNIXSocketStream):
+class UNIXSocketStream(abc.UNIXSocketStream):
     async def receive_fds(self, msglen: int, maxfds: int) -> tuple[bytes, list[int]]:
         if not isinstance(msglen, int) or msglen < 0:
             raise ValueError("msglen must be a non-negative integer")
