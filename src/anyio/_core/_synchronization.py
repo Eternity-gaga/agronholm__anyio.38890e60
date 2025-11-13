@@ -626,8 +626,6 @@ class CapacityLimiterAdapter(CapacityLimiter):
 
     @property
     def total_tokens(self) -> float:
-        if self._internal_limiter is None:
-            return self._total_tokens
 
         return self._internal_limiter.total_tokens
 
