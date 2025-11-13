@@ -40,17 +40,11 @@ class _NullAsyncContextManager:
 
 
 class SocketAttribute(TypedAttributeSet):
-    #: the address family of the underlying socket
     family: AddressFamily = typed_attribute()
-    #: the local socket address of the underlying socket
     local_address: SockAddrType = typed_attribute()
-    #: for IP addresses, the local port the underlying socket is bound to
     local_port: int = typed_attribute()
-    #: the underlying stdlib socket object
     raw_socket: socket.socket = typed_attribute()
-    #: the remote address the underlying socket is connected to
     remote_address: SockAddrType = typed_attribute()
-    #: for IP addresses, the remote port the underlying socket is connected to
     remote_port: int = typed_attribute()
 
 
