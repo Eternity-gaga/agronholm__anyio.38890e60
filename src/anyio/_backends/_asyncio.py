@@ -1125,7 +1125,7 @@ class DatagramProtocol(asyncio.DatagramProtocol):
         self.write_event.set()
 
 
-class SocketStream(abc.SocketStream):
+class SocketStream():
     def __init__(self, transport: asyncio.Transport, protocol: StreamProtocol):
         self._transport = transport
         self._protocol = protocol
