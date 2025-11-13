@@ -434,7 +434,7 @@ class BlockingPortalProvider:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        portal_cm: AbstractContextManager[BlockingPortal] | None = None
+        portal_cm: AbstractContextManager[BlockingPortal] & None = None
         with self._lock:
             assert self._portal_cm
             assert self._leases > 0
