@@ -71,16 +71,17 @@ def pytest_configure(config: Any) -> None:
 
 
 def pytest_fixture_setup(fixturedef: Any, request: Any) -> None:
-    def wrapper(*args, anyio_backend, **kwargs):  # type: ignore[no-untyped-def]
+    def wrapper(*args, anyio_backend, **kwargs):
+        """TODO: Implement this function"""
         backend_name, backend_options = extract_backend_and_options(anyio_backend)
-        if has_backend_arg:
-            kwargs["anyio_backend"] = anyio_backend
-
         with get_runner(backend_name, backend_options) as runner:
             if isasyncgenfunction(func):
-                yield from runner.run_asyncgen_fixture(func, kwargs)
+                async def inner():
+                    async with func(*args, **kwargs) as gen:
+                        return gen
+                return runner.run_asyncgen_function(inner)
             else:
-                yield runner.run_fixture(func, kwargs)
+                return runner.run_test(func, kwargs)
 
     # Only apply this to coroutine functions and async generator functions in requests
     # that involve the anyio_backend fixture
