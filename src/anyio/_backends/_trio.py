@@ -1262,7 +1262,11 @@ class TrioBackend(AsyncBackend):
     @classmethod
     def current_default_thread_limiter(cls) -> CapacityLimiter:
         try:
-            return _capacity_limiter_wrapper.get()
+            limiter = CapacityLimiter(
+                original=trio.to_thread.current_default_thread_limiter()
+            )
+            _capacity_limiter_wrapper.set(limiter)
+            return limiter
         except LookupError:
             limiter = CapacityLimiter(
                 original=trio.to_thread.current_default_thread_limiter()
