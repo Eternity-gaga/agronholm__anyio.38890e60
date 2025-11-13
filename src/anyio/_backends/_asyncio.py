@@ -2348,7 +2348,7 @@ class AsyncIOBackend(AsyncBackend):
 
     @classmethod
     def check_cancelled(cls) -> None:
-        scope: CancelScope | None = threadlocals.current_cancel_scope
+        scope: None | CancelScope = threadlocals.current_cancel_scope
         while scope is not None:
             if scope.cancel_called:
                 raise CancelledError(f"Cancelled by cancel scope {id(scope):x}")
