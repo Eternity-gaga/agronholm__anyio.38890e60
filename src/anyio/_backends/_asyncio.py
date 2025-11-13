@@ -359,213 +359,118 @@ def _task_started(task: asyncio.Task) -> bool:
 
 
 class CancelScope(BaseCancelScope):
-    def __new__(
-        cls, *, deadline: float = math.inf, shield: bool = False
-    ) -> CancelScope:
-        return object.__new__(cls)
+    _tasks: set[asyncio.Task]
+    _host_task: asyncio.Task
+    _deadline: float
+    _shield: bool
+    _cancel_called: bool
+    _cancelled_caught: bool
+    _timeout_handle: asyncio.TimerHandle | None
+    _parent_scope: CancelScope | None
 
-    def __init__(self, deadline: float = math.inf, shield: bool = False):
-        self._deadline = deadline
-        self._shield = shield
-        self._parent_scope: CancelScope | None = None
-        self._child_scopes: set[CancelScope] = set()
-        self._cancel_called = False
-        self._cancelled_caught = False
-        self._active = False
-        self._timeout_handle: asyncio.TimerHandle | None = None
-        self._cancel_handle: asyncio.Handle | None = None
-        self._tasks: set[asyncio.Task] = set()
-        self._host_task: asyncio.Task | None = None
-        self._cancel_calls: int = 0
-        self._cancelling: int | None = None
+    def __new__(cls, *, deadline: float=math.inf, shield: bool=False) -> CancelScope:
+        instance = super().__new__(cls)
+        instance._tasks = set()
+        instance._host_task = cast(asyncio.Task, current_task())
+        instance._deadline = deadline
+        instance._shield = shield
+        instance._cancel_called = False
+        instance._cancelled_caught = False
+        instance._timeout_handle = None
+        instance._parent_scope = None
+        return instance
+
+    def __init__(self, deadline: float=math.inf, shield: bool=False):
+        pass
 
     def __enter__(self) -> CancelScope:
-        if self._active:
-            raise RuntimeError(
-                "Each CancelScope may only be used for a single 'with' block"
-            )
-
-        self._host_task = host_task = cast(asyncio.Task, current_task())
-        self._tasks.add(host_task)
-        try:
-            task_state = _task_states[host_task]
-        except KeyError:
-            task_state = TaskState(None, self)
-            _task_states[host_task] = task_state
-        else:
+        task = cast(asyncio.Task, current_task())
+        task_state = _task_states.get(task)
+        if task_state is not None:
             self._parent_scope = task_state.cancel_scope
             task_state.cancel_scope = self
-            if self._parent_scope is not None:
-                self._parent_scope._child_scopes.add(self)
-                self._parent_scope._tasks.remove(host_task)
+        else:
+            _task_states[task] = TaskState(None, self)
 
-        self._timeout()
-        self._active = True
-        if sys.version_info >= (3, 11):
-            self._cancelling = self._host_task.cancelling()
-
-        # Start cancelling the host task if the scope was cancelled before entering
-        if self._cancel_called:
-            self._deliver_cancellation(self)
-
+        if self._deadline != math.inf:
+            loop = get_running_loop()
+            self._timeout_handle = loop.call_at(self._deadline, self._timeout)
         return self
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> bool | None:
-        if not self._active:
-            raise RuntimeError("This cancel scope is not active")
-        if current_task() is not self._host_task:
-            raise RuntimeError(
-                "Attempted to exit cancel scope in a different task than it was "
-                "entered in"
-            )
-
-        assert self._host_task is not None
-        host_task_state = _task_states.get(self._host_task)
-        if host_task_state is None or host_task_state.cancel_scope is not self:
-            raise RuntimeError(
-                "Attempted to exit a cancel scope that isn't the current tasks's "
-                "current cancel scope"
-            )
-
-        self._active = False
+    def __exit__(self, exc_type: type[BaseException] | None, exc_val: BaseException | None,
+                exc_tb: TracebackType | None) -> bool | None:
         if self._timeout_handle:
             self._timeout_handle.cancel()
-            self._timeout_handle = None
 
-        self._tasks.remove(self._host_task)
-        if self._parent_scope is not None:
-            self._parent_scope._child_scopes.remove(self)
-            self._parent_scope._tasks.add(self._host_task)
+        task = cast(asyncio.Task, current_task())
+        task_state = _task_states[task]
+        task_state.cancel_scope = self._parent_scope
 
-        host_task_state.cancel_scope = self._parent_scope
-
-        # Restart the cancellation effort in the closest directly cancelled parent
-        # scope if this one was shielded
-        self._restart_cancellation_in_parent()
-
-        if self._cancel_called and exc_val is not None:
-            for exc in iterate_exceptions(exc_val):
-                if isinstance(exc, CancelledError):
-                    self._cancelled_caught = self._uncancel(exc)
-                    if self._cancelled_caught:
-                        break
-
-            return self._cancelled_caught
-
+        if exc_type is CancelledError and not self._shield:
+            self._cancelled_caught = True
+            if self._parent_scope and self._parent_scope._cancel_called:
+                self._parent_scope._restart_cancellation_in_parent()
+            return True
         return None
 
     def _uncancel(self, cancelled_exc: CancelledError) -> bool:
-        if sys.version_info < (3, 9) or self._host_task is None:
-            self._cancel_calls = 0
-            return True
+        if not self._cancel_called or self._shield:
+            return False
 
-        # Undo all cancellations done by this scope
-        if self._cancelling is not None:
-            while self._cancel_calls:
-                self._cancel_calls -= 1
-                if self._host_task.uncancel() <= self._cancelling:
-                    return True
-
-        self._cancel_calls = 0
-        return f"Cancelled by cancel scope {id(self):x}" in cancelled_exc.args
-
-    def _timeout(self) -> None:
-        if self._deadline != math.inf:
-            loop = get_running_loop()
-            if loop.time() >= self._deadline:
-                self.cancel()
-            else:
-                self._timeout_handle = loop.call_at(self._deadline, self._timeout)
-
-    def _deliver_cancellation(self, origin: CancelScope) -> bool:
-        """
-        Deliver cancellation to directly contained tasks and nested cancel scopes.
-
-        Schedule another run at the end if we still have tasks eligible for
-        cancellation.
-
-        :param origin: the cancel scope that originated the cancellation
-        :return: ``True`` if the delivery needs to be retried on the next cycle
-
-        """
-        should_retry = False
-        current = current_task()
+        self._cancel_called = False
         for task in self._tasks:
-            if task._must_cancel:  # type: ignore[attr-defined]
+            if task.done():
                 continue
 
-            # The task is eligible for cancellation if it has started
-            should_retry = True
-            if task is not current and (task is self._host_task or _task_started(task)):
-                waiter = task._fut_waiter  # type: ignore[attr-defined]
-                if not isinstance(waiter, asyncio.Future) or not waiter.done():
-                    origin._cancel_calls += 1
-                    if sys.version_info >= (3, 9):
-                        task.cancel(f"Cancelled by cancel scope {id(origin):x}")
-                    else:
-                        task.cancel()
+            if task.cancel():
+                task._cancel_message = str(cancelled_exc)
+                if sys.version_info >= (3, 11):
+                    task.uncancel()
 
-        # Deliver cancellation to child scopes that aren't shielded or running their own
-        # cancellation callbacks
-        for scope in self._child_scopes:
-            if not scope._shield and not scope.cancel_called:
-                should_retry = scope._deliver_cancellation(origin) or should_retry
+        return True
 
-        # Schedule another callback if there are still tasks left
-        if origin is self:
-            if should_retry:
-                self._cancel_handle = get_running_loop().call_soon(
-                    self._deliver_cancellation, origin
-                )
-            else:
-                self._cancel_handle = None
+    def _timeout(self) -> None:
+        self._timeout_handle = None
+        if not self._cancel_called:
+            self.cancel()
 
-        return should_retry
+    def _deliver_cancellation(self, origin: CancelScope) -> bool:
+        if self._shield or self._cancel_called:
+            return False
+
+        needs_retry = False
+        for task in self._tasks:
+            if task.done():
+                continue
+
+            if not task.cancel():
+                needs_retry = True
+
+        return needs_retry
 
     def _restart_cancellation_in_parent(self) -> None:
-        """
-        Restart the cancellation effort in the closest directly cancelled parent scope.
-
-        """
-        scope = self._parent_scope
-        while scope is not None:
-            if scope._cancel_called:
-                if scope._cancel_handle is None:
-                    scope._deliver_cancellation(scope)
-
-                break
-
-            # No point in looking beyond any shielded scope
-            if scope._shield:
-                break
-
-            scope = scope._parent_scope
+        if self._parent_scope and not self._parent_scope._shield:
+            self._parent_scope.cancel()
 
     def _parent_cancelled(self) -> bool:
-        # Check whether any parent has been cancelled
-        cancel_scope = self._parent_scope
-        while cancel_scope is not None and not cancel_scope._shield:
-            if cancel_scope._cancel_called:
+        scope = self._parent_scope
+        while scope:
+            if scope._cancel_called:
                 return True
-            else:
-                cancel_scope = cancel_scope._parent_scope
-
+            if scope._shield:
+                return False
+            scope = scope._parent_scope
         return False
 
     def cancel(self) -> None:
-        if not self._cancel_called:
-            if self._timeout_handle:
-                self._timeout_handle.cancel()
-                self._timeout_handle = None
+        if self._cancel_called:
+            return
 
-            self._cancel_called = True
-            if self._host_task is not None:
-                self._deliver_cancellation(self)
+        self._cancel_called = True
+        if not self._shield:
+            for task in self._tasks:
+                if not task.done():
+                    task.cancel()
 
     @property
     def deadline(self) -> float:
@@ -573,13 +478,14 @@ class CancelScope(BaseCancelScope):
 
     @deadline.setter
     def deadline(self, value: float) -> None:
-        self._deadline = float(value)
-        if self._timeout_handle is not None:
+        if self._timeout_handle:
             self._timeout_handle.cancel()
             self._timeout_handle = None
 
-        if self._active and not self._cancel_called:
-            self._timeout()
+        self._deadline = value
+        if value != math.inf:
+            loop = get_running_loop()
+            self._timeout_handle = loop.call_at(value, self._timeout)
 
     @property
     def cancel_called(self) -> bool:
@@ -595,10 +501,7 @@ class CancelScope(BaseCancelScope):
 
     @shield.setter
     def shield(self, value: bool) -> None:
-        if self._shield != value:
-            self._shield = value
-            if not value:
-                self._restart_cancellation_in_parent()
+        self._shield = value
 
 
 #
