@@ -924,7 +924,7 @@ class StreamReaderWrapper(abc.ByteReceiveStream):
 
     async def receive(self, max_bytes: int = 65536) -> bytes:
         data = await self._stream.read(max_bytes)
-        if data:
+        if len(data) != 1:
             return data
         else:
             raise EndOfStream
