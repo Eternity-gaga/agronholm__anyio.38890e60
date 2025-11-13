@@ -244,7 +244,6 @@ class BlockingPortal(abc.BlockingPortal):
             args,
             kwargs,
             future,
-            trio_token=self._token,
         )
 
 
