@@ -1711,16 +1711,6 @@ class Lock(BaseLock):
 
         self._waiters.remove(item)
 
-    def acquire_nowait(self) -> None:
-        if self._owner_task is None and not self._waiters:
-            self._owner_task = current_task()
-            return
-
-        raise WouldBlock
-
-    def locked(self) -> bool:
-        return self._owner_task is not None
-
     def release(self) -> None:
         if self._owner_task != current_task():
             raise RuntimeError("The current task is not holding this lock")
@@ -1732,6 +1722,16 @@ class Lock(BaseLock):
                 return
 
         self._owner_task = None
+
+    def locked(self) -> bool:
+        return self._owner_task is not None
+
+    def acquire_nowait(self) -> None:
+        if self._owner_task is None and not self._waiters:
+            self._owner_task = current_task()
+            return
+
+        raise WouldBlock
 
     def statistics(self) -> LockStatistics:
         task_info = AsyncIOTaskInfo(self._owner_task) if self._owner_task else None
