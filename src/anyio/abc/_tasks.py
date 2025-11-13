@@ -20,18 +20,30 @@ PosArgsT = TypeVarTuple("PosArgsT")
 
 
 class TaskStatus(Protocol[T_contra]):
-    @overload
-    def started(self: TaskStatus[None]) -> None: ...
 
     @overload
-    def started(self, value: T_contra) -> None: ...
+    def started(self: TaskStatus[None]) ->None:
+        """
+        Signal that the task has started without returning a value.
+        """
+        pass
 
-    def started(self, value: T_contra | None = None) -> None:
+    @overload
+    def started(self, value: T_contra) ->None:
+        """
+        Signal that the task has started and return a value.
+
+        :param value: object passed back to the starter of the task
+        """
+        pass
+
+    def started(self, value: (T_contra | None)=None) ->None:
         """
         Signal that the task has started.
 
         :param value: object passed back to the starter of the task
         """
+        pass
 
 
 class TaskGroup(metaclass=ABCMeta):
