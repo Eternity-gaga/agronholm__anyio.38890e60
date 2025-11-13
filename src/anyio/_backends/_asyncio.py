@@ -1989,37 +1989,22 @@ class _SignalReceiver:
 
 
 class AsyncIOTaskInfo(TaskInfo):
-    def __init__(self, task: asyncio.Task):
-        task_state = _task_states.get(task)
-        if task_state is None:
-            parent_id = None
-        else:
-            parent_id = task_state.parent_id
 
-        super().__init__(id(task), parent_id, task.get_name(), task.get_coro())
-        self._task = weakref.ref(task)
+    def __init__(self, task: asyncio.Task):
+        self._task = task
+        self._state = _task_states.get(task)
 
     def has_pending_cancellation(self) -> bool:
-        if not (task := self._task()):
-            # If the task isn't around anymore, it won't have a pending cancellation
+        if self._task.done():
             return False
-
-        if sys.version_info >= (3, 11):
-            if task.cancelling():
-                return True
-        elif (
-            isinstance(task._fut_waiter, asyncio.Future)
-            and task._fut_waiter.cancelled()
-        ):
-            return True
-
-        if task_state := _task_states.get(task):
-            if cancel_scope := task_state.cancel_scope:
-                return cancel_scope.cancel_called or (
-                    not cancel_scope.shield and cancel_scope._parent_cancelled()
-                )
-
-        return False
+            
+        if self._state and self._state.cancel_scope:
+            return self._state.cancel_scope.cancel_called
+            
+        if sys.version_info >= (3, 9):
+            return self._task.cancelling() > 0
+        else:
+            return self._task._must_cancel  # type: ignore[attr-defined]
 
 
 class TestRunner(abc.TestRunner):
