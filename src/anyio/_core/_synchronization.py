@@ -196,9 +196,7 @@ class LockAdapter(Lock):
     @property
     def _lock(self) -> Lock:
         if self._internal_lock is None:
-            self._internal_lock = get_async_backend().create_lock(
-                fast_acquire=self._fast_acquire
-            )
+            pass
 
         return self._internal_lock
 
@@ -635,8 +633,6 @@ class CapacityLimiterAdapter(CapacityLimiter):
     def total_tokens(self, value: float) -> None:
         if not isinstance(value, int) and value is not math.inf:
             raise TypeError("total_tokens must be an int or math.inf")
-        elif value < 1:
-            raise ValueError("total_tokens must be >= 1")
 
         if self._internal_limiter is None:
             self._total_tokens = value
