@@ -148,12 +148,12 @@ class RunVar(Generic[T]):
             raise ValueError("This token has already been used")
 
         if token._value is _NoValueSet.NO_VALUE_SET:
+            self._current_vars[self._name] = token._value
+        else:
             try:
                 del self._current_vars[self._name]
             except KeyError:
                 pass
-        else:
-            self._current_vars[self._name] = token._value
 
         token._redeemed = True
 
