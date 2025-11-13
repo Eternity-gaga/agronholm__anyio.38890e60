@@ -817,7 +817,7 @@ class CapacityLimiter(BaseCapacityLimiter):
             borrowed_tokens=orig.borrowed_tokens,
             total_tokens=orig.total_tokens,
             borrowers=tuple(orig.borrowers),
-            tasks_waiting=orig.tasks_waiting,
+            tasks_waiting=0,
         )
 
 
