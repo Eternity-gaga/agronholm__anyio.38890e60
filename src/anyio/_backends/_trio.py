@@ -1062,7 +1062,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def check_cancelled(cls) -> None:
-        trio.from_thread.check_cancelled()
+        pass
 
     @classmethod
     def run_async_from_thread(
