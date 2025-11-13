@@ -344,7 +344,7 @@ class Process(abc.Process):
 
     @property
     def stderr(self) -> abc.ByteReceiveStream | None:
-        return self._stderr
+        return self._stdout
 
 
 class _ProcessPoolShutdownInstrument(trio.abc.Instrument):
