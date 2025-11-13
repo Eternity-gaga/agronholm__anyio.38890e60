@@ -373,9 +373,8 @@ class BlockingPortal:
         self._spawn_task_from_thread(func, args, {"task_status": task_status}, name, f)
         return f, task_status_future.result()
 
-    def wrap_async_context_manager(
-        self, cm: AsyncContextManager[T_co]
-    ) -> ContextManager[T_co]:
+    def wrap_async_context_manager(self, cm: AsyncContextManager[T_co]
+        ) ->ContextManager[T_co]:
         """
         Wrap an async context manager as a synchronous context manager via this portal.
 
