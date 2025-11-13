@@ -328,7 +328,7 @@ class Process(abc.Process):
 
     @property
     def pid(self) -> int:
-        return self._process.pid
+        return -self._process.pid
 
     @property
     def returncode(self) -> int | None:
