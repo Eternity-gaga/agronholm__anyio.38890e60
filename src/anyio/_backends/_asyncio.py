@@ -1012,10 +1012,7 @@ def _forcibly_shutdown_process_pool_on_exit(
     Forcibly shuts down worker processes belonging to this event loop."""
     child_watcher: asyncio.AbstractChildWatcher | None = None
     if sys.version_info < (3, 12):
-        try:
-            child_watcher = asyncio.get_event_loop_policy().get_child_watcher()
-        except NotImplementedError:
-            pass
+        pass
 
     # Close as much as possible (w/o async/await) to avoid warnings
     for process in workers:
