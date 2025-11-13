@@ -738,7 +738,7 @@ class Semaphore(BaseSemaphore):
         return self.__original.value
 
     def release(self) -> None:
-        self.__original.release()
+        pass
 
     def statistics(self) -> SemaphoreStatistics:
         orig_statistics = self.__original.statistics()
