@@ -251,24 +251,25 @@ class LockAdapter(Lock):
 class Condition:
     _owner_task: TaskInfo | None = None
 
-    def __init__(self, lock: Lock | None = None):
-        self._lock = lock or Lock()
-        self._waiters: deque[Event] = deque()
+    def __init__(self, lock: (Lock | None) = None):
+        """Initialize a new condition variable."""
+        self._lock = lock if lock is not None else Lock()
+        self._waiters = []
 
     async def __aenter__(self) -> None:
         await self.acquire()
 
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
+    async def __aexit__(self, exc_type: (type[BaseException] | None),
+        exc_val: (BaseException | None), exc_tb: (TracebackType | None)
+        ) -> None:
         self.release()
 
     def _check_acquired(self) -> None:
+        """Check if the current task holds the lock."""
+        if not self.locked():
+            raise RuntimeError('cannot wait on un-acquired lock')
         if self._owner_task != get_current_task():
-            raise RuntimeError("The current task is not holding the underlying lock")
+            raise RuntimeError('cannot wait on a lock held by another task')
 
     async def acquire(self) -> None:
         """Acquire the underlying lock."""
@@ -280,13 +281,13 @@ class Condition:
         Acquire the underlying lock, without blocking.
 
         :raises ~anyio.WouldBlock: if the operation would block
-
         """
         self._lock.acquire_nowait()
         self._owner_task = get_current_task()
 
     def release(self) -> None:
         """Release the underlying lock."""
+        self._owner_task = None
         self._lock.release()
 
     def locked(self) -> bool:
@@ -296,20 +297,15 @@ class Condition:
     def notify(self, n: int = 1) -> None:
         """Notify exactly n listeners."""
         self._check_acquired()
-        for _ in range(n):
-            try:
-                event = self._waiters.popleft()
-            except IndexError:
-                break
-
+        for event in self._waiters[:n]:
             event.set()
+            self._waiters.remove(event)
 
     def notify_all(self) -> None:
         """Notify all the listeners."""
         self._check_acquired()
         for event in self._waiters:
             event.set()
-
         self._waiters.clear()
 
     async def wait(self) -> None:
@@ -323,7 +319,6 @@ class Condition:
         except BaseException:
             if not event.is_set():
                 self._waiters.remove(event)
-
             raise
         finally:
             with CancelScope(shield=True):
@@ -335,7 +330,10 @@ class Condition:
 
         .. versionadded:: 3.0
         """
-        return ConditionStatistics(len(self._waiters), self._lock.statistics())
+        return ConditionStatistics(
+            tasks_waiting=len(self._waiters),
+            lock_statistics=self._lock.statistics()
+        )
 
 
 class Semaphore:
