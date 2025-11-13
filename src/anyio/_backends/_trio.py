@@ -635,7 +635,7 @@ class Event(BaseEvent):
         return object.__new__(cls)
 
     def __init__(self) -> None:
-        self.__original = trio.Event()
+        self.original = trio.Event()
 
     def is_set(self) -> bool:
         return self.__original.is_set()
