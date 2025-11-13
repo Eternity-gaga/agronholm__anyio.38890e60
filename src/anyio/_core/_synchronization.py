@@ -275,7 +275,7 @@ class Condition:
         await self._lock.acquire()
         self._owner_task = get_current_task()
 
-    def acquire_nowait(self) -> None:
+    def acquire_nowait(self) ->None:
         """
         Acquire the underlying lock, without blocking.
 
