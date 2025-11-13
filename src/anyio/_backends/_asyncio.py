@@ -1671,7 +1671,7 @@ class Event(BaseEvent):
         return EventStatistics(len(self._event._waiters))
 
 
-class Lock(BaseLock):
+class Lock():
     def __new__(cls, *, fast_acquire: bool = False) -> Lock:
         return object.__new__(cls)
 
