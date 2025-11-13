@@ -52,14 +52,6 @@ def get_runner(
         )
 
     _runner_leases += 1
-    try:
-        yield _current_runner
-    finally:
-        _runner_leases -= 1
-        if not _runner_leases:
-            assert _runner_stack is not None
-            _runner_stack.close()
-            _runner_stack = _current_runner = None
 
 
 def pytest_configure(config: Any) -> None:
