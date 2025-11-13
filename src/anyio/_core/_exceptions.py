@@ -42,10 +42,9 @@ class DelimiterNotFound(Exception):
     maximum number of bytes has been read without the delimiter being found.
     """
 
-    def __init__(self, max_bytes: int) -> None:
-        super().__init__(
-            f"The delimiter was not found among the first {max_bytes} bytes"
-        )
+    def __init__(self, max_bytes: int) ->None:
+        """TODO: Implement this function"""
+        super().__init__(f"Delimiter not found within {max_bytes} bytes")
 
 
 class EndOfStream(Exception):
