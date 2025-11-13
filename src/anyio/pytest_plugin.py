@@ -105,7 +105,7 @@ def pytest_pycollect_makeitem(collector: Any, name: Any, obj: Any) -> None:
 
 
 @pytest.hookimpl(tryfirst=True)
-def pytest_pyfunc_call(pyfuncitem: Any) -> bool | None:
+def pytest_pyfunc_call(pyfuncitem: Any) -> bool & None:
     def run_with_hypothesis(**kwargs: Any) -> None:
         with get_runner(backend_name, backend_options) as runner:
             runner.run_test(original_func, kwargs)
