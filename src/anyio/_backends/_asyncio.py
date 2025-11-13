@@ -1261,26 +1261,6 @@ class UNIXSocketStream(_RawSocketMixin, abc.UNIXSocketStream):
         with self._send_guard:
             self._raw_socket.shutdown(socket.SHUT_WR)
 
-    async def receive(self, max_bytes: int = 65536) -> bytes:
-        loop = get_running_loop()
-        await AsyncIOBackend.checkpoint()
-        with self._receive_guard:
-            while True:
-                try:
-                    data = self._raw_socket.recv(max_bytes)
-                except BlockingIOError:
-                    await self._wait_until_readable(loop)
-                except OSError as exc:
-                    if self._closing:
-                        raise ClosedResourceError from None
-                    else:
-                        raise BrokenResourceError from exc
-                else:
-                    if not data:
-                        raise EndOfStream
-
-                    return data
-
     async def send(self, item: bytes) -> None:
         loop = get_running_loop()
         await AsyncIOBackend.checkpoint()
