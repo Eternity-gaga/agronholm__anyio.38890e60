@@ -387,17 +387,6 @@ class CancelScope(BaseCancelScope):
 
         self._host_task = host_task = cast(asyncio.Task, current_task())
         self._tasks.add(host_task)
-        try:
-            task_state = _task_states[host_task]
-        except KeyError:
-            task_state = TaskState(None, self)
-            _task_states[host_task] = task_state
-        else:
-            self._parent_scope = task_state.cancel_scope
-            task_state.cancel_scope = self
-            if self._parent_scope is not None:
-                self._parent_scope._child_scopes.add(self)
-                self._parent_scope._tasks.remove(host_task)
 
         self._timeout()
         self._active = True
