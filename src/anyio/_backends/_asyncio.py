@@ -498,13 +498,9 @@ class CancelScope(BaseCancelScope):
         for task in self._tasks:
             if task._must_cancel:  # type: ignore[attr-defined]
                 continue
-
-            # The task is eligible for cancellation if it has started
-            should_retry = True
             if task is not current and (task is self._host_task or _task_started(task)):
                 waiter = task._fut_waiter  # type: ignore[attr-defined]
                 if not isinstance(waiter, asyncio.Future) or not waiter.done():
-                    origin._cancel_calls += 1
                     if sys.version_info >= (3, 9):
                         task.cancel(f"Cancelled by cancel scope {id(origin):x}")
                     else:
