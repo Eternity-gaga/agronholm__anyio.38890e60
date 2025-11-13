@@ -516,15 +516,6 @@ class CancelScope(BaseCancelScope):
             if not scope._shield and not scope.cancel_called:
                 should_retry = scope._deliver_cancellation(origin) or should_retry
 
-        # Schedule another callback if there are still tasks left
-        if origin is self:
-            if should_retry:
-                self._cancel_handle = get_running_loop().call_soon(
-                    self._deliver_cancellation, origin
-                )
-            else:
-                self._cancel_handle = None
-
         return should_retry
 
     def _restart_cancellation_in_parent(self) -> None:
