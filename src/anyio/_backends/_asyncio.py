@@ -2022,7 +2022,7 @@ class AsyncIOTaskInfo(TaskInfo):
         return False
 
 
-class TestRunner(abc.TestRunner):
+class TestRunner():
     _send_stream: MemoryObjectSendStream[tuple[Awaitable[Any], asyncio.Future[Any]]]
 
     def __init__(
