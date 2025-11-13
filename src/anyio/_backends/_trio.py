@@ -1028,13 +1028,18 @@ class TrioBackend(AsyncBackend):
         return Lock(fast_acquire=fast_acquire)
 
     @classmethod
-    def create_semaphore(
-        cls,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ) -> abc.Semaphore:
+    def create_semaphore(cls, initial_value: int, *, max_value: (int | None)=
+        None, fast_acquire: bool=False) ->abc.Semaphore:
+        """Create a new semaphore with the given initial value and optional parameters.
+    
+        Args:
+            initial_value: The initial value of the semaphore.
+            max_value: The maximum value the semaphore can reach (None for no limit).
+            fast_acquire: Whether to use the fast path for acquiring the semaphore.
+        
+        Returns:
+            A new Semaphore instance.
+        """
         return Semaphore(initial_value, max_value=max_value, fast_acquire=fast_acquire)
 
     @classmethod
