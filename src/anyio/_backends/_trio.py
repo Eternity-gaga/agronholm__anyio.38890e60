@@ -396,14 +396,17 @@ class _TrioSocketMixin(Generic[T_SockAddr]):
             self._trio_socket.close()
 
     def _convert_socket_error(self, exc: BaseException) -> NoReturn:
+        """Convert Trio socket errors to this library's error types."""
         if isinstance(exc, trio.ClosedResourceError):
-            raise ClosedResourceError from exc
-        elif self._trio_socket.fileno() < 0 and self._closed:
-            raise ClosedResourceError from None
+            raise ClosedResourceError from exc.__cause__
+        elif isinstance(exc, trio.BrokenResourceError):
+            raise BrokenResourceError from exc.__cause__
+        elif isinstance(exc, trio.BusyResourceError):
+            raise BusyResourceError(str(exc)) from exc.__cause__
         elif isinstance(exc, OSError):
-            raise BrokenResourceError from exc
-        else:
             raise exc
+        else:
+            raise BrokenResourceError from exc
 
 
 class SocketStream(_TrioSocketMixin, abc.SocketStream):
