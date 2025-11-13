@@ -149,7 +149,6 @@ class MemoryObjectReceiveStream(Generic[T_co], ObjectReceiveStream[T_co]):
 
         """
         if not self._closed:
-            self._closed = True
             self._state.open_receive_channels -= 1
             if self._state.open_receive_channels == 0:
                 send_events = list(self._state.waiting_senders.keys())
