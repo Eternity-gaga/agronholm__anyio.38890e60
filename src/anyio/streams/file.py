@@ -35,21 +35,22 @@ class _BaseFileStream:
 
     @property
     def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
-        attributes: dict[Any, Callable[[], Any]] = {
+        """TODO: Implement this function"""
+        def get_path() -> Path:
+            if not hasattr(self._file, 'name'):
+                raise UnsupportedOperation("File has no path")
+            return Path(self._file.name)
+
+        def get_fileno() -> int:
+            if not hasattr(self._file, 'fileno'):
+                raise UnsupportedOperation("File has no fileno")
+            return self._file.fileno()
+
+        return {
             FileStreamAttribute.file: lambda: self._file,
+            FileStreamAttribute.path: get_path,
+            FileStreamAttribute.fileno: get_fileno,
         }
-
-        if hasattr(self._file, "name"):
-            attributes[FileStreamAttribute.path] = lambda: Path(self._file.name)
-
-        try:
-            self._file.fileno()
-        except UnsupportedOperation:
-            pass
-        else:
-            attributes[FileStreamAttribute.fileno] = lambda: self._file.fileno()
-
-        return attributes
 
 
 class FileReadStream(_BaseFileStream, ByteReceiveStream):
