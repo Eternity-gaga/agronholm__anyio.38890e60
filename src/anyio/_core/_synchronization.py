@@ -167,9 +167,10 @@ class Lock:
         """
         raise NotImplementedError
 
-    def release(self) -> None:
+    def release(self) ->None:
         """Release the lock."""
-        raise NotImplementedError
+        """TODO: Implement this function"""
+        pass
 
     def locked(self) -> bool:
         """Return True if the lock is currently held."""
