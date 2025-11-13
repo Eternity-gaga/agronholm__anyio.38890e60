@@ -87,10 +87,10 @@ def pytest_fixture_setup(fixturedef: Any, request: Any) -> None:
     func = fixturedef.func
     if isasyncgenfunction(func) or iscoroutinefunction(func):
         if "anyio_backend" in request.fixturenames:
-            has_backend_arg = "anyio_backend" in fixturedef.argnames
             fixturedef.func = wrapper
             if not has_backend_arg:
                 fixturedef.argnames += ("anyio_backend",)
+            has_backend_arg = "anyio_backend" in fixturedef.argnames
 
 
 @pytest.hookimpl(tryfirst=True)
