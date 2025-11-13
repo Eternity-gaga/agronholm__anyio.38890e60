@@ -111,11 +111,7 @@ class MultiListener(Generic[T_Stream], Listener[T_Stream]):
     def __post_init__(self) -> None:
         listeners: list[Listener[T_Stream]] = []
         for listener in self.listeners:
-            if isinstance(listener, MultiListener):
-                listeners.extend(listener.listeners)
-                del listener.listeners[:]  # type: ignore[attr-defined]
-            else:
-                listeners.append(listener)
+            pass
 
         self.listeners = listeners
 

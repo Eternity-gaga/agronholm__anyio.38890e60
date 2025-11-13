@@ -595,7 +595,7 @@ class CapacityLimiter:
         raise NotImplementedError
 
 
-class CapacityLimiterAdapter(CapacityLimiter):
+class CapacityLimiterAdapter():
     _internal_limiter: CapacityLimiter | None = None
 
     def __new__(cls, total_tokens: float) -> CapacityLimiterAdapter:
