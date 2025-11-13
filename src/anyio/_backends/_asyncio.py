@@ -1846,20 +1846,17 @@ class CapacityLimiter(BaseCapacityLimiter):
         return self._total_tokens
 
     @total_tokens.setter
-    def total_tokens(self, value: float) -> None:
-        if not isinstance(value, int) and not math.isinf(value):
-            raise TypeError("total_tokens must be an int or math.inf")
-        if value < 1:
-            raise ValueError("total_tokens must be >= 1")
-
-        waiters_to_notify = max(value - self._total_tokens, 0)
+    def total_tokens(self, value: float) ->None:
+        if value <= 0:
+            raise ValueError("total_tokens must be greater than 0")
+    
+        old_value = self._total_tokens
         self._total_tokens = value
-
-        # Notify waiting tasks that they have acquired the limiter
-        while self._wait_queue and waiters_to_notify:
+    
+        # If we increased capacity, wake up waiting tasks if possible
+        if value > old_value and self._wait_queue and len(self._borrowers) < value:
             event = self._wait_queue.popitem(last=False)[1]
             event.set()
-            waiters_to_notify -= 1
 
     @property
     def borrowed_tokens(self) -> int:
