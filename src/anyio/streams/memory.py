@@ -195,7 +195,7 @@ class MemoryObjectSendStream(Generic[T_contra], ObjectSendStream[T_contra]):
     def __post_init__(self) -> None:
         self._state.open_send_channels += 1
 
-    def send_nowait(self, item: T_contra) -> None:
+    def send_nowait(self, item: T_contra) ->None:
         """
         Send an item immediately if it can be done without waiting.
 
@@ -212,14 +212,12 @@ class MemoryObjectSendStream(Generic[T_contra], ObjectSendStream[T_contra]):
         if not self._state.open_receive_channels:
             raise BrokenResourceError
 
-        while self._state.waiting_receivers:
+        if self._state.waiting_receivers:
+            # Give the item directly to the first waiting receiver
             receive_event, receiver = self._state.waiting_receivers.popitem(last=False)
-            if not receiver.task_info.has_pending_cancellation():
-                receiver.item = item
-                receive_event.set()
-                return
-
-        if len(self._state.buffer) < self._state.max_buffer_size:
+            receiver.item = item
+            receive_event.set()
+        elif len(self._state.buffer) < self._state.max_buffer_size:
             self._state.buffer.append(item)
         else:
             raise WouldBlock
