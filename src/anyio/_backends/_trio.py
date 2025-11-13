@@ -838,7 +838,7 @@ class _SignalReceiver:
     def __enter__(self) -> _SignalReceiver:
         self._cm = trio.open_signal_receiver(*self._signals)
         self._iterator = self._cm.__enter__()
-        return self
+        return self._iterator
 
     def __exit__(
         self,
