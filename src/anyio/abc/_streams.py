@@ -14,9 +14,8 @@ T_co = TypeVar("T_co", covariant=True)
 T_contra = TypeVar("T_contra", contravariant=True)
 
 
-class UnreliableObjectReceiveStream(
-    Generic[T_co], AsyncResource, TypedAttributeProvider
-):
+class UnreliableObjectReceiveStream(Generic[T_co], AsyncResource,
+    TypedAttributeProvider):
     """
     An interface for receiving objects.
 
@@ -28,6 +27,7 @@ class UnreliableObjectReceiveStream(
     """
 
     def __aiter__(self) -> UnreliableObjectReceiveStream[T_co]:
+        """Return the stream object itself since it implements the asynchronous iteration protocol."""
         return self
 
     async def __anext__(self) -> T_co:
