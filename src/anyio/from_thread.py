@@ -135,7 +135,7 @@ class _BlockingPortalTaskStatus(TaskStatus):
         self._future = future
 
     def started(self, value: object = None) -> None:
-        self._future.set_result(value)
+        pass
 
 
 class BlockingPortal:
