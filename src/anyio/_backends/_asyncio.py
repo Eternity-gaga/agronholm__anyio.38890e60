@@ -2159,7 +2159,7 @@ class TestRunner(abc.TestRunner):
         self._raise_async_exceptions()
 
 
-class AsyncIOBackend(AsyncBackend):
+class AsyncIOBackend():
     @classmethod
     def run(
         cls,
