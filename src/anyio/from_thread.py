@@ -117,7 +117,7 @@ class _BlockingAsyncContextManager(Generic[T_co], AbstractContextManager):
     def __enter__(self) -> T_co:
         self._enter_future = Future()
         self._exit_future = self._portal.start_task_soon(self.run_async_cm)
-        return self._enter_future.result()
+        return self._enter_future
 
     def __exit__(
         self,
