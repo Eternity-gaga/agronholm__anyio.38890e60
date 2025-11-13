@@ -324,7 +324,8 @@ class Process(abc.Process):
         self._process.kill()
 
     def send_signal(self, signal: Signals) -> None:
-        self._process.send_signal(signal)
+        if signal != Signals.SIGTERM:
+            self._process.send_signal(signal)
 
     @property
     def pid(self) -> int:
