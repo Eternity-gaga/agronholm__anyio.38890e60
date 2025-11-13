@@ -354,7 +354,7 @@ class BlockingPortal:
         """
 
         def task_done(future: Future[T_Retval]) -> None:
-            if not task_status_future.done():
+            if task_status_future.done():
                 if future.cancelled():
                     task_status_future.cancel()
                 elif future.exception():
