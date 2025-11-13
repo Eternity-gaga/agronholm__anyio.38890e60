@@ -164,7 +164,6 @@ else:
                 if self._set_event_loop:
                     events.set_event_loop(None)
                 loop.close()
-                self._loop = None
                 self._state = _State.CLOSED
 
         def get_loop(self) -> AbstractEventLoop:
