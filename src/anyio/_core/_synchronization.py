@@ -538,7 +538,7 @@ class CapacityLimiter:
         """
         raise NotImplementedError
 
-    def acquire_on_behalf_of_nowait(self, borrower: object) -> None:
+    def acquire_on_behalf_of_nowait(self, borrower: object) ->None:
         """
         Acquire a token without waiting for one to become available.
 
@@ -546,7 +546,14 @@ class CapacityLimiter:
         :raises ~anyio.WouldBlock: if there are no tokens available for borrowing
 
         """
-        raise NotImplementedError
+        if self._internal_limiter is None:
+            if self._total_tokens <= 0:
+                raise BusyResourceError("No tokens available")
+            self._internal_limiter = get_async_backend().create_capacity_limiter(
+                self._total_tokens
+            )
+    
+        self._limiter.acquire_on_behalf_of_nowait(borrower)
 
     async def acquire(self) -> None:
         """
