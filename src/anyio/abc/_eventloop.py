@@ -143,10 +143,20 @@ class AsyncBackend(metaclass=ABCMeta):
 
     @classmethod
     @abstractmethod
-    def create_cancel_scope(
-        cls, *, deadline: float = math.inf, shield: bool = False
-    ) -> CancelScope:
-        pass
+    def create_cancel_scope(cls, *, deadline: float=math.inf, shield: bool=False
+        ) ->CancelScope:
+        """Create a new cancel scope with the given deadline and shield status.
+    
+        Args:
+            deadline: The absolute time when the scope should be cancelled (in seconds).
+                      Defaults to infinity (no deadline).
+            shield: Whether the scope should be shielded from cancellation.
+                    Defaults to False.
+                
+        Returns:
+            A new CancelScope instance with the specified properties.
+        """
+        return cls._backend.create_cancel_scope(deadline=deadline, shield=shield)
 
     @classmethod
     @abstractmethod
