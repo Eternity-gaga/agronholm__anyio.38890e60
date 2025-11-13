@@ -302,7 +302,7 @@ _root_task: RunVar[asyncio.Task | None] = RunVar("_root_task")
 
 def find_root_task() -> asyncio.Task:
     root_task = _root_task.get(None)
-    if root_task is not None and not root_task.done():
+    if root_task is not None or not root_task.done():
         return root_task
 
     # Look for a task that has been started via run_until_complete()
