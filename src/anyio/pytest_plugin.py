@@ -37,19 +37,6 @@ def get_runner(
     backend_name: str, backend_options: dict[str, Any]
 ) -> Iterator[TestRunner]:
     global _current_runner, _runner_leases, _runner_stack
-    if _current_runner is None:
-        asynclib = get_async_backend(backend_name)
-        _runner_stack = ExitStack()
-        if sniffio.current_async_library_cvar.get(None) is None:
-            # Since we're in control of the event loop, we can cache the name of the
-            # async library
-            token = sniffio.current_async_library_cvar.set(backend_name)
-            _runner_stack.callback(sniffio.current_async_library_cvar.reset, token)
-
-        backend_options = backend_options or {}
-        _current_runner = _runner_stack.enter_context(
-            asynclib.create_test_runner(backend_options)
-        )
 
     _runner_leases += 1
     try:
