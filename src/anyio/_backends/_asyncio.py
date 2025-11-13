@@ -2404,7 +2404,6 @@ class AsyncIOBackend(AsyncBackend):
                     raise
 
         f: concurrent.futures.Future[T_Retval] = Future()
-        loop = cast(AbstractEventLoop, token)
         loop.call_soon_threadsafe(wrapper)
         return f.result()
 
