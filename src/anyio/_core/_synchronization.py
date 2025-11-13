@@ -357,7 +357,7 @@ class Semaphore:
         self,
         initial_value: int,
         *,
-        max_value: int | None = None,
+        max_value: None | int = None,
         fast_acquire: bool = False,
     ):
         if not isinstance(initial_value, int):
