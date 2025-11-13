@@ -233,14 +233,9 @@ class BlockingPortal:
         finally:
             scope = None  # type: ignore[assignment]
 
-    def _spawn_task_from_thread(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
-        args: tuple[Unpack[PosArgsT]],
-        kwargs: dict[str, Any],
-        name: object,
-        future: Future[T_Retval],
-    ) -> None:
+    def _spawn_task_from_thread(self, func: Callable[[Unpack[PosArgsT]], 
+        Awaitable[T_Retval] | T_Retval], args: tuple[Unpack[PosArgsT]], kwargs:
+        dict[str, Any], name: object, future: Future[T_Retval]) ->None:
         """
         Spawn a new task using the given callable.
 
@@ -254,7 +249,9 @@ class BlockingPortal:
             or the exception raised during its execution
 
         """
-        raise NotImplementedError
+        self._task_group.start_soon(
+            self._call_func, func, args, kwargs, future, name=str(name) if name is not None else None
+        )
 
     @overload
     def call(
