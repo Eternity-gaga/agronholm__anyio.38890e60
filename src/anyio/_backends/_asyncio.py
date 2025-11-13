@@ -1748,14 +1748,13 @@ class Semaphore(BaseSemaphore):
     ) -> Semaphore:
         return object.__new__(cls)
 
-    def __init__(
-        self,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ):
-        super().__init__(initial_value, max_value=max_value)
+    def __init__(self, initial_value: int, *, max_value: (int | None)=None,
+        fast_acquire: bool=False):
+        if not isinstance(initial_value, int) or initial_value < 0:
+            raise ValueError("initial_value must be an integer >= 0")
+        if max_value is not None and (not isinstance(max_value, int) or max_value < initial_value):
+            raise ValueError("max_value must be an integer >= initial_value")
+
         self._value = initial_value
         self._max_value = max_value
         self._fast_acquire = fast_acquire
