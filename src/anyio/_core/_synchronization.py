@@ -121,6 +121,7 @@ class EventAdapter(Event):
         return self._internal_event
 
     def set(self) -> None:
+        """Set the flag, notifying all listeners."""
         self._event.set()
 
     def is_set(self) -> bool:
