@@ -346,7 +346,16 @@ class AsyncBackend(metaclass=ABCMeta):
     @classmethod
     @abstractmethod
     def current_default_thread_limiter(cls) -> CapacityLimiter:
-        pass
+        """Return the default thread limiter used for worker threads.
+    
+        The default limiter controls how many worker threads can be used concurrently.
+        """
+        if not hasattr(cls, '_default_thread_limiter'):
+            import os
+            # Default to number of CPU cores + 4 as a reasonable default
+            default_tokens = os.cpu_count() or 1 + 4
+            cls._default_thread_limiter = cls.create_capacity_limiter(default_tokens)
+        return cls._default_thread_limiter
 
     @classmethod
     @abstractmethod
