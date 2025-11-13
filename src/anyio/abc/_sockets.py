@@ -67,7 +67,7 @@ class _SocketProvider(TypedAttributeProvider):
             SocketAttribute.raw_socket: lambda: self._raw_socket,
         }
         try:
-            peername: tuple[str, int] | None = convert(self._raw_socket.getpeername())
+            peername: None | tuple[str, int] = convert(self._raw_socket.getpeername())
         except OSError:
             peername = None
 
