@@ -1433,11 +1433,13 @@ class TCPSocketListener(abc.SocketListener):
 
 
 class UNIXSocketListener(abc.SocketListener):
+    _accept_scope: CancelScope | None = None
+    _closed = False
+
     def __init__(self, raw_socket: socket.socket):
         self.__raw_socket = raw_socket
-        self._loop = get_running_loop()
+        self._loop = cast(asyncio.BaseEventLoop, get_running_loop())
         self._accept_guard = ResourceGuard("accepting connections from")
-        self._closed = False
 
     async def accept(self) -> abc.SocketStream:
         await AsyncIOBackend.checkpoint()
@@ -1450,9 +1452,8 @@ class UNIXSocketListener(abc.SocketListener):
                 except BlockingIOError:
                     f: asyncio.Future = asyncio.Future()
                     self._loop.add_reader(self.__raw_socket, f.set_result, None)
-                    f.add_done_callback(
-                        lambda _: self._loop.remove_reader(self.__raw_socket)
-                    )
+                    f.add_done_callback(lambda _: self._loop.remove_reader(
+                        self.__raw_socket))
                     await f
                 except OSError as exc:
                     if self._closed:
@@ -1461,7 +1462,19 @@ class UNIXSocketListener(abc.SocketListener):
                         raise BrokenResourceError from exc
 
     async def aclose(self) -> None:
+        if self._closed:
+            return
+
         self._closed = True
+        if self._accept_scope:
+            try:
+                self._loop.remove_reader(self.__raw_socket)
+            except (ValueError, NotImplementedError):
+                pass
+
+            self._accept_scope.cancel()
+            await sleep(0)
+
         self.__raw_socket.close()
 
     @property
