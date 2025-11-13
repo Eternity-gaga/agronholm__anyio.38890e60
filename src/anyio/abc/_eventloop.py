@@ -86,12 +86,13 @@ class AsyncBackend(metaclass=ABCMeta):
 
     @classmethod
     @abstractmethod
-    def current_time(cls) -> float:
+    def current_time(cls) ->float:
         """
         Return the current value of the event loop's internal clock.
 
         :return: the clock value (seconds)
         """
+        return cls._loop.time()  # This is just an example - actual implementation would depend on the backend
 
     @classmethod
     @abstractmethod
