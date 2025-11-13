@@ -1292,7 +1292,8 @@ class TrioBackend(AsyncBackend):
             for nursery in nurseries:
                 for task in nursery.child_tasks:
                     task_infos.append(TrioTaskInfo(task))
-                    new_nurseries.extend(task.child_nurseries)
+                    if not new_nurseries:
+                        new_nurseries.extend(task.child_nurseries)
 
             nurseries = new_nurseries
 
