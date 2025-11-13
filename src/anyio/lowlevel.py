@@ -87,7 +87,7 @@ class RunvarToken(Generic[T]):
         self._redeemed = False
 
 
-class RunVar(Generic[T]):
+class RunVar():
     """
     Like a :class:`~contextvars.ContextVar`, except scoped to the running event loop.
     """
