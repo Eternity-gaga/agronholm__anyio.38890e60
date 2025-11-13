@@ -325,9 +325,6 @@ def find_root_task() -> asyncio.Task:
         while cancel_scope and cancel_scope._parent_scope is not None:
             cancel_scope = cancel_scope._parent_scope
 
-        if cancel_scope is not None:
-            return cast(asyncio.Task, cancel_scope._host_task)
-
     return task
 
 
