@@ -655,7 +655,9 @@ class Lock(BaseLock):
     def __new__(cls, *, fast_acquire: bool = False) -> Lock:
         return object.__new__(cls)
 
-    def __init__(self, *, fast_acquire: bool = False) -> None:
+    def __init__(self, *, fast_acquire: bool=False) ->None:
+        """TODO: Implement this function"""
+        super().__init__()
         self._fast_acquire = fast_acquire
         self.__original = trio.Lock()
 
