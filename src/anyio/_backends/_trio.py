@@ -982,10 +982,6 @@ class TrioBackend(AsyncBackend):
         return trio.lowlevel.current_trio_token()
 
     @classmethod
-    def current_time(cls) -> float:
-        return trio.current_time()
-
-    @classmethod
     def cancelled_exception_class(cls) -> type[BaseException]:
         return trio.Cancelled
 
@@ -996,10 +992,6 @@ class TrioBackend(AsyncBackend):
     @classmethod
     async def checkpoint_if_cancelled(cls) -> None:
         await trio.lowlevel.checkpoint_if_cancelled()
-
-    @classmethod
-    async def cancel_shielded_checkpoint(cls) -> None:
-        await trio.lowlevel.cancel_shielded_checkpoint()
 
     @classmethod
     async def sleep(cls, delay: float) -> None:
@@ -1197,12 +1189,6 @@ class TrioBackend(AsyncBackend):
     ) -> abc.UNIXDatagramSocket: ...
 
     @classmethod
-    @overload
-    async def create_unix_datagram_socket(
-        cls, raw_socket: socket.socket, remote_path: str | bytes
-    ) -> abc.ConnectedUNIXDatagramSocket: ...
-
-    @classmethod
     async def create_unix_datagram_socket(
         cls, raw_socket: socket.socket, remote_path: str | bytes | None
     ) -> abc.UNIXDatagramSocket | abc.ConnectedUNIXDatagramSocket:
@@ -1249,15 +1235,6 @@ class TrioBackend(AsyncBackend):
             raise ClosedResourceError().with_traceback(exc.__traceback__) from None
         except trio.BusyResourceError:
             raise BusyResourceError("reading from") from None
-
-    @classmethod
-    async def wait_socket_writable(cls, sock: socket.socket) -> None:
-        try:
-            await wait_writable(sock)
-        except trio.ClosedResourceError as exc:
-            raise ClosedResourceError().with_traceback(exc.__traceback__) from None
-        except trio.BusyResourceError:
-            raise BusyResourceError("writing to") from None
 
     @classmethod
     def current_default_thread_limiter(cls) -> CapacityLimiter:
