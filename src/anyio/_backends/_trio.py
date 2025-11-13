@@ -390,11 +390,6 @@ class _TrioSocketMixin(Generic[T_SockAddr]):
     def _raw_socket(self) -> socket.socket:
         return self._trio_socket._sock  # type: ignore[attr-defined]
 
-    async def aclose(self) -> None:
-        if self._trio_socket.fileno() >= 0:
-            self._closed = True
-            self._trio_socket.close()
-
     def _convert_socket_error(self, exc: BaseException) -> NoReturn:
         if isinstance(exc, trio.ClosedResourceError):
             raise ClosedResourceError from exc
@@ -404,6 +399,11 @@ class _TrioSocketMixin(Generic[T_SockAddr]):
             raise BrokenResourceError from exc
         else:
             raise exc
+
+    async def aclose(self) -> None:
+        if self._trio_socket.fileno() >= 0:
+            self._closed = True
+            self._trio_socket.close()
 
 
 class SocketStream(_TrioSocketMixin, abc.SocketStream):
