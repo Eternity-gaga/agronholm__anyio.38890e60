@@ -1879,9 +1879,6 @@ class CapacityLimiter(BaseCapacityLimiter):
                 "tokens"
             )
 
-        if self._wait_queue or len(self._borrowers) >= self._total_tokens:
-            raise WouldBlock
-
         self._borrowers.add(borrower)
 
     async def acquire(self) -> None:
