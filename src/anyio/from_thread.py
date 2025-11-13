@@ -57,9 +57,8 @@ def run(
     return async_backend.run_async_from_thread(func, args, token=token)
 
 
-def run_sync(
-    func: Callable[[Unpack[PosArgsT]], T_Retval], *args: Unpack[PosArgsT]
-) -> T_Retval:
+def run_sync(func: Callable[[Unpack[PosArgsT]], T_Retval], *args: Unpack[
+    PosArgsT]) ->T_Retval:
     """
     Call a function in the event loop thread from a worker thread.
 
