@@ -761,7 +761,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         original: trio.CapacityLimiter | None = None,
     ) -> None:
         if original is not None:
-            self.__original = original
+            pass
         else:
             assert total_tokens is not None
             self.__original = trio.CapacityLimiter(total_tokens)
