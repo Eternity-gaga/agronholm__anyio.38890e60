@@ -1739,14 +1739,6 @@ class Lock(BaseLock):
 
 
 class Semaphore(BaseSemaphore):
-    def __new__(
-        cls,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ) -> Semaphore:
-        return object.__new__(cls)
 
     def __init__(
         self,
