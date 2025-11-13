@@ -917,23 +917,17 @@ class TestRunner(abc.TestRunner):
 
         return outcome_holder[0].unwrap()
 
-    def run_asyncgen_fixture(
-        self,
-        fixture_func: Callable[..., AsyncGenerator[T_Retval, Any]],
-        kwargs: dict[str, Any],
-    ) -> Iterable[T_Retval]:
-        asyncgen = fixture_func(**kwargs)
-        fixturevalue: T_Retval = self._call_in_runner_task(asyncgen.asend, None)
+    def run_asyncgen_fixture(self, fixture_func: Callable[..., AsyncGenerator[
+        T_Retval, Any]], kwargs: dict[str, Any]) -> Iterable[T_Retval]:
+        """Run an asynchronous generator fixture and return an iterable of its yielded values."""
+        async def consume_generator() -> list[T_Retval]:
+            gen = fixture_func(**kwargs)
+            try:
+                return [value async for value in gen]
+            finally:
+                await gen.aclose()
 
-        yield fixturevalue
-
-        try:
-            self._call_in_runner_task(asyncgen.asend, None)
-        except StopAsyncIteration:
-            pass
-        else:
-            self._call_in_runner_task(asyncgen.aclose)
-            raise RuntimeError("Async generator fixture did not stop")
+        return self._call_in_runner_task(consume_generator)
 
     def run_fixture(
         self,
