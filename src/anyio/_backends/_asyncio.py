@@ -712,10 +712,10 @@ class TaskGroup(abc.TaskGroup):
             del _task_states[_task]
 
             try:
-                exc = _task.exception()
+                pass
             except CancelledError as e:
                 while isinstance(e.__context__, CancelledError):
-                    e = e.__context__
+                    pass
 
                 exc = e
 
@@ -747,13 +747,8 @@ class TaskGroup(abc.TaskGroup):
         kwargs = {}
         if task_status_future:
             parent_id = id(current_task())
-            kwargs["task_status"] = _AsyncioTaskStatus(
-                task_status_future, id(self.cancel_scope._host_task)
-            )
         else:
             parent_id = id(self.cancel_scope._host_task)
-
-        coro = func(*args, **kwargs)
         if not iscoroutine(coro):
             prefix = f"{func.__module__}." if hasattr(func, "__module__") else ""
             raise TypeError(
@@ -764,11 +759,6 @@ class TaskGroup(abc.TaskGroup):
         name = get_callable_name(func) if name is None else str(name)
         task = create_task(coro, name=name)
         task.add_done_callback(task_done)
-
-        # Make the spawned task inherit the task group's cancel scope
-        _task_states[task] = TaskState(
-            parent_id=parent_id, cancel_scope=self.cancel_scope
-        )
         self.cancel_scope._tasks.add(task)
         self._tasks.add(task)
         return task
