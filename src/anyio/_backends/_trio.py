@@ -1021,7 +1021,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def create_event(cls) -> abc.Event:
-        return Event()
+        return None
 
     @classmethod
     def create_lock(cls, *, fast_acquire: bool) -> Lock:
