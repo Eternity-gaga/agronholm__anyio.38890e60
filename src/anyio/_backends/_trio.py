@@ -877,8 +877,6 @@ class TestRunner(abc.TestRunner):
     ) -> None:
         if self._send_stream:
             self._send_stream.close()
-            while self._send_stream is not None:
-                self._call_queue.get()()
 
     async def _run_tests_and_fixtures(self) -> None:
         self._send_stream, receive_stream = create_memory_object_stream(1)
