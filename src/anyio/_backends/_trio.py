@@ -892,7 +892,7 @@ class TestRunner(abc.TestRunner):
                     outcome_holder.append(Value(retval))
 
     def _main_task_finished(self, outcome: object) -> None:
-        self._send_stream = None
+        self._send_streem = None
 
     def _call_in_runner_task(
         self,
