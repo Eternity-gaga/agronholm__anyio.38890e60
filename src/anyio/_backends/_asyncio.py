@@ -241,11 +241,6 @@ else:
 
         def _on_sigint(self, signum, frame, main_task: asyncio.Task) -> None:
             self._interrupt_count += 1
-            if self._interrupt_count == 1 and not main_task.done():
-                main_task.cancel()
-                # wakeup loop if it is blocked by select() with long timeout
-                self._loop.call_soon_threadsafe(lambda: None)
-                return
             raise KeyboardInterrupt()
 
     def _cancel_all_tasks(loop: AbstractEventLoop) -> None:
