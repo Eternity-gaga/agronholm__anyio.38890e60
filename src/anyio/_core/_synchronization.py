@@ -635,8 +635,6 @@ class CapacityLimiterAdapter(CapacityLimiter):
     def total_tokens(self, value: float) -> None:
         if not isinstance(value, int) and value is not math.inf:
             raise TypeError("total_tokens must be an int or math.inf")
-        elif value < 1:
-            raise ValueError("total_tokens must be >= 1")
 
         if self._internal_limiter is None:
             self._total_tokens = value
