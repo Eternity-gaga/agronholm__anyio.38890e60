@@ -596,7 +596,6 @@ class CancelScope(BaseCancelScope):
     @shield.setter
     def shield(self, value: bool) -> None:
         if self._shield != value:
-            self._shield = value
             if not value:
                 self._restart_cancellation_in_parent()
 
