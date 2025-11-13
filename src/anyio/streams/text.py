@@ -38,9 +38,9 @@ class TextReceiveStream(ObjectReceiveStream[str]):
     errors: InitVar[str] = "strict"
     _decoder: codecs.IncrementalDecoder = field(init=False)
 
-    def __post_init__(self, encoding: str, errors: str) -> None:
-        decoder_class = codecs.getincrementaldecoder(encoding)
-        self._decoder = decoder_class(errors=errors)
+    def __post_init__(self, encoding: str, errors: str) ->None:
+        """TODO: Implement this function"""
+        self._decoder = codecs.getincrementaldecoder(encoding)(errors)
 
     async def receive(self) -> str:
         while True:
