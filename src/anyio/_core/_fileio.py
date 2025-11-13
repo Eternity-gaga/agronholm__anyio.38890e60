@@ -355,7 +355,8 @@ class Path:
     def as_posix(self) -> str:
         return self._path.as_posix()
 
-    def as_uri(self) -> str:
+    def as_uri(self) ->str:
+        """Return the path as a 'file' URI."""
         return self._path.as_uri()
 
     if sys.version_info >= (3, 13):
