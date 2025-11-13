@@ -278,7 +278,7 @@ class ReceiveStreamWrapper(abc.ByteReceiveStream):
 class SendStreamWrapper(abc.ByteSendStream):
     _stream: trio.abc.SendStream
 
-    async def send(self, item: bytes) -> None:
+    async def send(self, item: bytes) ->None:
         try:
             await self._stream.send_all(item)
         except trio.ClosedResourceError as exc:
@@ -286,7 +286,7 @@ class SendStreamWrapper(abc.ByteSendStream):
         except trio.BrokenResourceError as exc:
             raise BrokenResourceError from exc.__cause__
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         await self._stream.aclose()
 
 
