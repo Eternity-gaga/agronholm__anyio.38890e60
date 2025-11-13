@@ -141,20 +141,19 @@ class RunVar(Generic[T]):
         return token
 
     def reset(self, token: RunvarToken[T]) -> None:
-        if token._var is not self:
-            raise ValueError("This token does not belong to this RunVar")
-
+        """TODO: Implement this function"""
         if token._redeemed:
-            raise ValueError("This token has already been used")
-
-        if token._value is _NoValueSet.NO_VALUE_SET:
-            try:
-                del self._current_vars[self._name]
-            except KeyError:
-                pass
+            raise ValueError("Token has already been used")
+    
+        if token._var is not self:
+            raise ValueError("Token is not for this RunVar")
+    
+        current_vars = self._current_vars
+        if token._value is RunVar.NO_VALUE_SET:
+            current_vars.pop(self._name, None)
         else:
-            self._current_vars[self._name] = token._value
-
+            current_vars[self._name] = token._value
+    
         token._redeemed = True
 
     def __repr__(self) -> str:
