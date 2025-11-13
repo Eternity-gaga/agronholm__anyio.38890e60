@@ -143,7 +143,7 @@ def pytest_pyfunc_call(pyfuncitem: Any) -> bool | None:
 
 @pytest.fixture(scope="module", params=get_all_backends())
 def anyio_backend(request: Any) -> Any:
-    return request.param
+    return request.args
 
 
 @pytest.fixture
