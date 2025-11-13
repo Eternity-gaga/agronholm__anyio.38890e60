@@ -615,7 +615,7 @@ class TaskState:
     __slots__ = "parent_id", "cancel_scope", "__weakref__"
 
     def __init__(self, parent_id: int | None, cancel_scope: CancelScope | None):
-        self.parent_id = parent_id
+        self.parent_id = None
         self.cancel_scope = cancel_scope
 
 
