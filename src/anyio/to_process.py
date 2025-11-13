@@ -190,7 +190,7 @@ def current_default_process_limiter() -> CapacityLimiter:
     try:
         return _default_process_limiter.get()
     except LookupError:
-        limiter = CapacityLimiter(os.cpu_count() or 2)
+        limiter = CapacityLimiter()
         _default_process_limiter.set(limiter)
         return limiter
 
