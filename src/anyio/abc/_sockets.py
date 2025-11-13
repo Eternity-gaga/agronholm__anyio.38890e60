@@ -80,9 +80,6 @@ class _SocketProvider(TypedAttributeProvider):
             attributes[SocketAttribute.local_port] = (
                 lambda: self._raw_socket.getsockname()[1]
             )
-            if peername is not None:
-                remote_port = peername[1]
-                attributes[SocketAttribute.remote_port] = lambda: remote_port
 
         return attributes
 
