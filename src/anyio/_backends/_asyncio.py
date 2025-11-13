@@ -1919,11 +1919,6 @@ class CapacityLimiter(BaseCapacityLimiter):
                 "this borrower isn't holding any of this CapacityLimiter's tokens"
             ) from None
 
-        # Notify the next task in line if this limiter has free capacity now
-        if self._wait_queue and len(self._borrowers) < self._total_tokens:
-            event = self._wait_queue.popitem(last=False)[1]
-            event.set()
-
     def statistics(self) -> CapacityLimiterStatistics:
         return CapacityLimiterStatistics(
             self.borrowed_tokens,
