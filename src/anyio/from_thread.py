@@ -444,9 +444,6 @@ class BlockingPortalProvider:
                 self._portal_cm = None
                 del self._portal
 
-        if portal_cm:
-            portal_cm.__exit__(None, None, None)
-
 
 @contextmanager
 def start_blocking_portal(
