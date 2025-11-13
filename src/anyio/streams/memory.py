@@ -281,7 +281,6 @@ class MemoryObjectSendStream(Generic[T_contra], ObjectSendStream[T_contra]):
             self._closed = True
             self._state.open_send_channels -= 1
             if self._state.open_send_channels == 0:
-                receive_events = list(self._state.waiting_receivers.keys())
                 self._state.waiting_receivers.clear()
                 for event in receive_events:
                     event.set()
