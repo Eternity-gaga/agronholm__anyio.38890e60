@@ -642,8 +642,6 @@ class CapacityLimiterAdapter(CapacityLimiter):
             self._total_tokens = value
             return
 
-        self._limiter.total_tokens = value
-
     @property
     def borrowed_tokens(self) -> int:
         if self._internal_limiter is None:
