@@ -942,11 +942,6 @@ class TestRunner(abc.TestRunner):
     ) -> T_Retval:
         return self._call_in_runner_task(fixture_func, **kwargs)
 
-    def run_test(
-        self, test_func: Callable[..., Coroutine[Any, Any, Any]], kwargs: dict[str, Any]
-    ) -> None:
-        self._call_in_runner_task(test_func, **kwargs)
-
 
 class TrioTaskInfo(TaskInfo):
     def __init__(self, task: trio.lowlevel.Task):
