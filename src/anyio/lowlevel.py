@@ -122,13 +122,6 @@ class RunVar(Generic[T]):
     def get(
         self, default: D | Literal[_NoValueSet.NO_VALUE_SET] = NO_VALUE_SET
     ) -> T | D:
-        try:
-            return self._current_vars[self._name]
-        except KeyError:
-            if default is not RunVar.NO_VALUE_SET:
-                return default
-            elif self._default is not RunVar.NO_VALUE_SET:
-                return self._default
 
         raise LookupError(
             f'Run variable "{self._name}" has no value and no default set'
