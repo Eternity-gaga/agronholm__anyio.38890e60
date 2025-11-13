@@ -302,7 +302,8 @@ class Path:
         target = other._path if isinstance(other, Path) else other
         return self._path.__ge__(target)
 
-    def __truediv__(self, other: str | PathLike[str]) -> Path:
+    def __truediv__(self, other: (str | PathLike[str])) ->Path:
+        """TODO: Implement this function"""
         return Path(self._path / other)
 
     def __rtruediv__(self, other: str | PathLike[str]) -> Path:
