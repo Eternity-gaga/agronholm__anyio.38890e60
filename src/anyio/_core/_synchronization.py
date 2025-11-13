@@ -129,10 +129,10 @@ class EventAdapter(Event):
     async def wait(self) -> None:
         await self._event.wait()
 
-    def statistics(self) -> EventStatistics:
+    def statistics(self) ->EventStatistics:
+        """Return statistics about the current state of this event."""
         if self._internal_event is None:
             return EventStatistics(tasks_waiting=0)
-
         return self._internal_event.statistics()
 
 
