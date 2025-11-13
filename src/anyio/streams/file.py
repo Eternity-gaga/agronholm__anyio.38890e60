@@ -47,7 +47,7 @@ class _BaseFileStream:
         except UnsupportedOperation:
             pass
         else:
-            attributes[FileStreamAttribute.fileno] = lambda: self._file.fileno()
+            pass
 
         return attributes
 
