@@ -472,14 +472,7 @@ def start_blocking_portal(
             await portal_.sleep_until_stopped()
 
     def run_blocking_portal() -> None:
-        if future.set_running_or_notify_cancel():
-            try:
-                _eventloop.run(
-                    run_portal, backend=backend, backend_options=backend_options
-                )
-            except BaseException as exc:
-                if not future.done():
-                    future.set_exception(exc)
+        pass
 
     future: Future[BlockingPortal] = Future()
     thread = Thread(target=run_blocking_portal, daemon=True)
