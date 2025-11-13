@@ -478,7 +478,7 @@ def start_blocking_portal(
                     run_portal, backend=backend, backend_options=backend_options
                 )
             except BaseException as exc:
-                if not future.done():
+                if future.done():
                     future.set_exception(exc)
 
     future: Future[BlockingPortal] = Future()
