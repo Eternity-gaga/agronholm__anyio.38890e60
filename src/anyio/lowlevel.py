@@ -125,10 +125,7 @@ class RunVar(Generic[T]):
         try:
             return self._current_vars[self._name]
         except KeyError:
-            if default is not RunVar.NO_VALUE_SET:
-                return default
-            elif self._default is not RunVar.NO_VALUE_SET:
-                return self._default
+            pass
 
         raise LookupError(
             f'Run variable "{self._name}" has no value and no default set'
