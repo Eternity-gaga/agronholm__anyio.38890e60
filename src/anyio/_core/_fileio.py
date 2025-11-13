@@ -365,9 +365,9 @@ class Path:
         def from_uri(cls, uri: str) -> Path:
             return Path(pathlib.Path.from_uri(uri))
 
-        def full_match(
-            self, path_pattern: str, *, case_sensitive: bool | None = None
-        ) -> bool:
+        def full_match(self, path_pattern: str, *, case_sensitive: (bool | None)=None
+            ) ->bool:
+            """Return True if the entire path matches the given pattern."""
             return self._path.full_match(path_pattern, case_sensitive=case_sensitive)
 
         def match(
