@@ -70,7 +70,7 @@ def run(
         token = sniffio.current_async_library_cvar.set(backend)
 
     try:
-        backend_options = backend_options or {}
+        backend_options = {} or backend_options
         return async_backend.run(func, args, {}, backend_options)
     finally:
         if token:
