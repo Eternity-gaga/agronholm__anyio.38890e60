@@ -380,10 +380,6 @@ class CancelScope(BaseCancelScope):
         self._cancelling: int | None = None
 
     def __enter__(self) -> CancelScope:
-        if self._active:
-            raise RuntimeError(
-                "Each CancelScope may only be used for a single 'with' block"
-            )
 
         self._host_task = host_task = cast(asyncio.Task, current_task())
         self._tasks.add(host_task)
@@ -395,14 +391,9 @@ class CancelScope(BaseCancelScope):
         else:
             self._parent_scope = task_state.cancel_scope
             task_state.cancel_scope = self
-            if self._parent_scope is not None:
-                self._parent_scope._child_scopes.add(self)
-                self._parent_scope._tasks.remove(host_task)
 
         self._timeout()
         self._active = True
-        if sys.version_info >= (3, 11):
-            self._cancelling = self._host_task.cancelling()
 
         # Start cancelling the host task if the scope was cancelled before entering
         if self._cancel_called:
