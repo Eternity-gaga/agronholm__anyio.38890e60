@@ -407,24 +407,22 @@ class BlockingPortalProvider:
 
     .. versionadded:: 4.4
     """
-
-    backend: str = "asyncio"
+    backend: str = 'asyncio'
     backend_options: dict[str, Any] | None = None
     _lock: Lock = field(init=False, default_factory=Lock)
     _leases: int = field(init=False, default=0)
     _portal: BlockingPortal = field(init=False)
-    _portal_cm: AbstractContextManager[BlockingPortal] | None = field(
-        init=False, default=None
-    )
+    _portal_cm: AbstractContextManager[BlockingPortal] | None = field(init=
+        False, default=None)
 
     def __enter__(self) -> BlockingPortal:
         with self._lock:
-            if self._portal_cm is None:
+            if self._leases == 0:
                 self._portal_cm = start_blocking_portal(
-                    self.backend, self.backend_options
+                    backend=self.backend,
+                    backend_options=self.backend_options
                 )
                 self._portal = self._portal_cm.__enter__()
-
             self._leases += 1
             return self._portal
 
@@ -432,20 +430,13 @@ class BlockingPortalProvider:
         self,
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
+        exc_tb: TracebackType | None
     ) -> None:
-        portal_cm: AbstractContextManager[BlockingPortal] | None = None
         with self._lock:
-            assert self._portal_cm
-            assert self._leases > 0
             self._leases -= 1
-            if not self._leases:
-                portal_cm = self._portal_cm
+            if self._leases == 0 and self._portal_cm is not None:
+                self._portal_cm.__exit__(exc_type, exc_val, exc_tb)
                 self._portal_cm = None
-                del self._portal
-
-        if portal_cm:
-            portal_cm.__exit__(None, None, None)
 
 
 @contextmanager
