@@ -2387,25 +2387,20 @@ class AsyncIOBackend(AsyncBackend):
         return f.result()
 
     @classmethod
-    def run_sync_from_thread(
-        cls,
-        func: Callable[[Unpack[PosArgsT]], T_Retval],
-        args: tuple[Unpack[PosArgsT]],
-        token: object,
-    ) -> T_Retval:
-        @wraps(func)
-        def wrapper() -> None:
-            try:
-                sniffio.current_async_library_cvar.set("asyncio")
-                f.set_result(func(*args))
-            except BaseException as exc:
-                f.set_exception(exc)
-                if not isinstance(exc, Exception):
-                    raise
-
-        f: concurrent.futures.Future[T_Retval] = Future()
+    def run_sync_from_thread(cls, func: Callable[[Unpack[PosArgsT]], T_Retval],
+        args: tuple[Unpack[PosArgsT]], token: object) -> T_Retval:
+        """Run a synchronous function in the event loop's thread from a worker thread."""
         loop = cast(AbstractEventLoop, token)
-        loop.call_soon_threadsafe(wrapper)
+        context = copy_context()
+        context.run(sniffio.current_async_library_cvar.set, "asyncio")
+    
+        def wrapper() -> T_Retval:
+            __tracebackhide__ = True
+            return func(*args)
+    
+        f: concurrent.futures.Future[T_Retval] = context.run(
+            asyncio.run_coroutine_threadsafe, asyncio.coroutine(wrapper), loop
+        )
         return f.result()
 
     @classmethod
