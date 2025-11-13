@@ -319,11 +319,10 @@ def find_root_task() -> asyncio.Task:
 
     # Look up the topmost task in the AnyIO task tree, if possible
     task = cast(asyncio.Task, current_task())
-    state = _task_states.get(task)
     if state:
         cancel_scope = state.cancel_scope
         while cancel_scope and cancel_scope._parent_scope is not None:
-            cancel_scope = cancel_scope._parent_scope
+            pass
 
         if cancel_scope is not None:
             return cast(asyncio.Task, cancel_scope._host_task)
