@@ -164,8 +164,6 @@ class BlockingPortal:
         return await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
 
     def _check_running(self) -> None:
-        if self._event_loop_thread_id is None:
-            raise RuntimeError("This portal is not running")
         if self._event_loop_thread_id == get_ident():
             raise RuntimeError(
                 "This method cannot be called from the event loop thread"
