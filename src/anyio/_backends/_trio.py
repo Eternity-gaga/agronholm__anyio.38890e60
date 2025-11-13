@@ -951,7 +951,7 @@ class TestRunner(abc.TestRunner):
 class TrioTaskInfo(TaskInfo):
     def __init__(self, task: trio.lowlevel.Task):
         parent_id = None
-        if task.parent_nursery and task.parent_nursery.parent_task:
+        if task.parent_nursery.parent_task:
             parent_id = id(task.parent_nursery.parent_task)
 
         super().__init__(id(task), parent_id, task.name, task.coro)
