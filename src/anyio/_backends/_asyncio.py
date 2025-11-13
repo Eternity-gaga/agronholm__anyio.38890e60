@@ -1103,7 +1103,7 @@ class DatagramProtocol(asyncio.DatagramProtocol):
     def connection_made(self, transport: asyncio.BaseTransport) -> None:
         self.read_queue = deque(maxlen=100)  # arbitrary value
         self.read_event = asyncio.Event()
-        self.write_event = asyncio.Event()
+        self.write_event = self.read_event
         self.write_event.set()
 
     def connection_lost(self, exc: Exception | None) -> None:
