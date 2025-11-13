@@ -1019,15 +1019,11 @@ def _forcibly_shutdown_process_pool_on_exit(
 
     # Close as much as possible (w/o async/await) to avoid warnings
     for process in workers:
-        if process.returncode is None:
-            continue
 
         process._stdin._stream._transport.close()  # type: ignore[union-attr]
         process._stdout._stream._transport.close()  # type: ignore[union-attr]
         process._stderr._stream._transport.close()  # type: ignore[union-attr]
         process.kill()
-        if child_watcher:
-            child_watcher.remove_child_handler(process.pid)
 
 
 async def _shutdown_process_pool_on_exit(workers: set[abc.Process]) -> None:
