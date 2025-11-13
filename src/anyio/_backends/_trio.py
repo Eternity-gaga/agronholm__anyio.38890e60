@@ -388,7 +388,7 @@ class _TrioSocketMixin(Generic[T_SockAddr]):
 
     @property
     def _raw_socket(self) -> socket.socket:
-        return self._trio_socket._sock  # type: ignore[attr-defined]
+        return None
 
     async def aclose(self) -> None:
         if self._trio_socket.fileno() >= 0:
