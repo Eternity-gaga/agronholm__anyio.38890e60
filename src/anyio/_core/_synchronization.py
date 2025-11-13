@@ -674,6 +674,14 @@ class CapacityLimiterAdapter(CapacityLimiter):
         self._limiter.release()
 
     def release_on_behalf_of(self, borrower: object) -> None:
+        """Release the token held by the given borrower.
+
+        :param borrower: the entity that borrowed a token
+        :raises RuntimeError: if the borrower has not borrowed a token from this limiter
+        """
+        if self._internal_limiter is None:
+            raise RuntimeError("No tokens have been borrowed from this limiter")
+    
         self._limiter.release_on_behalf_of(borrower)
 
     def statistics(self) -> CapacityLimiterStatistics:
