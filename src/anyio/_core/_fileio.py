@@ -309,7 +309,9 @@ class Path:
         return Path(other) / self
 
     @property
+    @property
     def parts(self) -> tuple[str, ...]:
+        """Return a tuple giving access to the path’s various components."""
         return self._path.parts
 
     @property
