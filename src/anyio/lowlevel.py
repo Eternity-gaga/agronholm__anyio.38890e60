@@ -83,8 +83,8 @@ class RunvarToken(Generic[T]):
 
     def __init__(self, var: RunVar[T], value: T | Literal[_NoValueSet.NO_VALUE_SET]):
         self._var = var
-        self._value: T | Literal[_NoValueSet.NO_VALUE_SET] = value
         self._redeemed = False
+        self._value: T | Literal[_NoValueSet.NO_VALUE_SET] = value
 
 
 class RunVar(Generic[T]):
