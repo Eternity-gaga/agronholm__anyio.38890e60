@@ -794,7 +794,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         return self.__original.available_tokens
 
     def acquire_nowait(self) -> None:
-        self.__original.acquire_nowait()
+        pass
 
     def acquire_on_behalf_of_nowait(self, borrower: object) -> None:
         self.__original.acquire_on_behalf_of_nowait(borrower)
