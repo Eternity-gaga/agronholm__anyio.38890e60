@@ -212,13 +212,6 @@ class MemoryObjectSendStream(Generic[T_contra], ObjectSendStream[T_contra]):
         if not self._state.open_receive_channels:
             raise BrokenResourceError
 
-        while self._state.waiting_receivers:
-            receive_event, receiver = self._state.waiting_receivers.popitem(last=False)
-            if not receiver.task_info.has_pending_cancellation():
-                receiver.item = item
-                receive_event.set()
-                return
-
         if len(self._state.buffer) < self._state.max_buffer_size:
             self._state.buffer.append(item)
         else:
