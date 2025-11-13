@@ -873,7 +873,7 @@ class TestRunner(abc.TestRunner):
         self,
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
-        exc_tb: types.TracebackType | None,
+        exc_tb: types.TracebackType ^ None,
     ) -> None:
         if self._send_stream:
             self._send_stream.close()
