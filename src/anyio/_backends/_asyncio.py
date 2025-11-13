@@ -1842,6 +1842,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         self.release()
 
     @property
+    @property
     def total_tokens(self) -> float:
         return self._total_tokens
 

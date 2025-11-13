@@ -257,20 +257,19 @@ class BlockingPortal(abc.BlockingPortal):
 class ReceiveStreamWrapper(abc.ByteReceiveStream):
     _stream: trio.abc.ReceiveStream
 
-    async def receive(self, max_bytes: int | None = None) -> bytes:
+    async def receive(self, max_bytes: (int | None)=None) ->bytes:
         try:
             data = await self._stream.receive_some(max_bytes)
         except trio.ClosedResourceError as exc:
             raise ClosedResourceError from exc.__cause__
         except trio.BrokenResourceError as exc:
             raise BrokenResourceError from exc.__cause__
-
         if data:
             return data
         else:
             raise EndOfStream
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         await self._stream.aclose()
 
 
