@@ -222,29 +222,32 @@ class TaskGroup(abc.TaskGroup):
 
 
 class BlockingPortal(abc.BlockingPortal):
+
     def __new__(cls) -> BlockingPortal:
         return object.__new__(cls)
 
     def __init__(self) -> None:
-        super().__init__()
         self._token = trio.lowlevel.current_trio_token()
 
-    def _spawn_task_from_thread(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
-        args: tuple[Unpack[PosArgsT]],
-        kwargs: dict[str, Any],
-        name: object,
-        future: Future[T_Retval],
-    ) -> None:
+    def _spawn_task_from_thread(self, func: Callable[[Unpack[PosArgsT]], 
+        Awaitable[T_Retval] | T_Retval], args: tuple[Unpack[PosArgsT]],
+        kwargs: dict[str, Any], name: object, future: Future[T_Retval]) -> None:
+        def task_done(outcome: Outcome[T_Retval]) -> None:
+            if future.set_running_or_notify_cancel():
+                future.set_result(outcome.unwrap())
+
+        async def wrapper() -> None:
+            try:
+                result = await trio.lowlevel.run_sync_in_worker_thread(
+                    func, *args, **kwargs
+                )
+                task_done(Value(result))
+            except BaseException as exc:
+                task_done(Error(exc))
+
         trio.from_thread.run_sync(
-            partial(self._task_group.start_soon, name=name),
-            self._call_func,
-            func,
-            args,
-            kwargs,
-            future,
-            trio_token=self._token,
+            lambda: trio.lowlevel.spawn_system_task(wrapper, name=name),
+            self._token
         )
 
 
