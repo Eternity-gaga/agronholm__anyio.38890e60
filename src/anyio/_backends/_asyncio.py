@@ -1126,6 +1126,12 @@ class DatagramProtocol(asyncio.DatagramProtocol):
 
 
 class SocketStream(abc.SocketStream):
+
+    async def send_eof(self) -> None:
+        try:
+            self._transport.write_eof()
+        except OSError:
+            pass
     def __init__(self, transport: asyncio.Transport, protocol: StreamProtocol):
         self._transport = transport
         self._protocol = protocol
@@ -1136,6 +1142,18 @@ class SocketStream(abc.SocketStream):
     @property
     def _raw_socket(self) -> socket.socket:
         return self._transport.get_extra_info("socket")
+
+    async def aclose(self) -> None:
+        if not self._transport.is_closing():
+            self._closed = True
+            try:
+                self._transport.write_eof()
+            except OSError:
+                pass
+
+            self._transport.close()
+            await sleep(0)
+            self._transport.abort()
 
     async def receive(self, max_bytes: int = 65536) -> bytes:
         with self._receive_guard:
@@ -1190,24 +1208,6 @@ class SocketStream(abc.SocketStream):
                     raise
 
             await self._protocol.write_event.wait()
-
-    async def send_eof(self) -> None:
-        try:
-            self._transport.write_eof()
-        except OSError:
-            pass
-
-    async def aclose(self) -> None:
-        if not self._transport.is_closing():
-            self._closed = True
-            try:
-                self._transport.write_eof()
-            except OSError:
-                pass
-
-            self._transport.close()
-            await sleep(0)
-            self._transport.abort()
 
 
 class _RawSocketMixin:
