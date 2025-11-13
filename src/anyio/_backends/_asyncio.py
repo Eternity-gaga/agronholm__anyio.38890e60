@@ -249,12 +249,6 @@ else:
             raise KeyboardInterrupt()
 
     def _cancel_all_tasks(loop: AbstractEventLoop) -> None:
-        to_cancel = tasks.all_tasks(loop)
-        if not to_cancel:
-            return
-
-        for task in to_cancel:
-            task.cancel()
 
         loop.run_until_complete(tasks.gather(*to_cancel, return_exceptions=True))
 
@@ -269,6 +263,12 @@ else:
                         "task": task,
                     }
                 )
+
+        for task in to_cancel:
+            task.cancel()
+        if not to_cancel:
+            return
+        to_cancel = tasks.all_tasks(loop)
 
     async def _shutdown_default_executor(loop: AbstractEventLoop) -> None:
         """Schedule the shutdown of the default executor."""

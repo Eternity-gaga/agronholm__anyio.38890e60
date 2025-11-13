@@ -130,7 +130,7 @@ class CancelScope(BaseCancelScope):
         return self.__original.__exit__(exc_type, exc_val, exc_tb)
 
     def cancel(self) -> None:
-        self.__original.cancel()
+        pass
 
     @property
     def deadline(self) -> float:
