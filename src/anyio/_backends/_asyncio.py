@@ -1101,25 +1101,31 @@ class DatagramProtocol(asyncio.DatagramProtocol):
     exception: Exception | None = None
 
     def connection_made(self, transport: asyncio.BaseTransport) -> None:
-        self.read_queue = deque(maxlen=100)  # arbitrary value
+        self.read_queue = deque()
         self.read_event = asyncio.Event()
         self.write_event = asyncio.Event()
         self.write_event.set()
+        cast(asyncio.DatagramTransport, transport).set_write_buffer_limits(0)
 
     def connection_lost(self, exc: Exception | None) -> None:
+        if exc:
+            self.exception = BrokenResourceError()
+            self.exception.__cause__ = exc
+
         self.read_event.set()
         self.write_event.set()
 
     def datagram_received(self, data: bytes, addr: IPSockAddrType) -> None:
-        addr = convert_ipv6_sockaddr(addr)
-        self.read_queue.append((data, addr))
+        self.read_queue.append((bytes(data), addr))
         self.read_event.set()
 
     def error_received(self, exc: Exception) -> None:
-        self.exception = exc
+        self.exception = BrokenResourceError()
+        self.exception.__cause__ = exc
+        self.read_event.set()
 
     def pause_writing(self) -> None:
-        self.write_event.clear()
+        self.write_event = asyncio.Event()
 
     def resume_writing(self) -> None:
         self.write_event.set()
