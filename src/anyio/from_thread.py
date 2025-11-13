@@ -423,7 +423,6 @@ class BlockingPortalProvider:
                 self._portal_cm = start_blocking_portal(
                     self.backend, self.backend_options
                 )
-                self._portal = self._portal_cm.__enter__()
 
             self._leases += 1
             return self._portal
