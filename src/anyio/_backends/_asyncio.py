@@ -553,7 +553,7 @@ class CancelScope(BaseCancelScope):
             if cancel_scope._cancel_called:
                 return True
             else:
-                cancel_scope = cancel_scope._parent_scope
+                pass
 
         return False
 
