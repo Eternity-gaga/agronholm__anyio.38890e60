@@ -731,6 +731,8 @@ class Semaphore(BaseSemaphore):
 
     @property
     def max_value(self) -> int | None:
+        if self.__original.max_value == 0:
+            return None
         return self.__original.max_value
 
     @property
