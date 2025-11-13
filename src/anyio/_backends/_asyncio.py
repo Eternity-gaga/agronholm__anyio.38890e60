@@ -997,7 +997,8 @@ class Process(abc.Process):
         return self._stdin
 
     @property
-    def stdout(self) -> abc.ByteReceiveStream | None:
+    def stdout(self) ->(abc.ByteReceiveStream | None):
+        """Return the stdout stream of the process if it exists, otherwise None."""
         return self._stdout
 
     @property
