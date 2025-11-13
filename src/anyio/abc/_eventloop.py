@@ -267,7 +267,16 @@ class AsyncBackend(metaclass=ABCMeta):
     @classmethod
     @abstractmethod
     def create_tcp_listener(cls, sock: socket) -> SocketListener:
-        pass
+        """Create a TCP socket listener from an existing socket.
+    
+        Args:
+            sock: A pre-configured TCP socket ready for listening
+        
+        Returns:
+            A SocketListener instance that can be used to accept incoming connections
+        """
+        from .._core._sockets import SocketListener  # Import locally to avoid circular imports
+        return SocketListener(sock)
 
     @classmethod
     @abstractmethod
