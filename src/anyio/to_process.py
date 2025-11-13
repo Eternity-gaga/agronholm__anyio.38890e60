@@ -196,62 +196,63 @@ def current_default_process_limiter() -> CapacityLimiter:
 
 
 def process_worker() -> None:
-    # Redirect standard streams to os.devnull so that user code won't interfere with the
-    # parent-worker communication
-    stdin = sys.stdin
-    stdout = sys.stdout
-    sys.stdin = open(os.devnull)
-    sys.stdout = open(os.devnull, "w")
-
-    stdout.buffer.write(b"READY\n")
+    """Worker process entry point for process pool."""
+    sys.stdout.write("READY\n")
+    sys.stdout.flush()
+    
+    stdin = sys.stdin.buffer
+    stdout = sys.stdout.buffer
+    
     while True:
-        retval = exception = None
         try:
-            command, *args = pickle.load(stdin.buffer)
-        except EOFError:
-            return
-        except BaseException as exc:
-            exception = exc
-        else:
-            if command == "run":
-                func, args = args
-                try:
-                    retval = func(*args)
-                except BaseException as exc:
-                    exception = exc
-            elif command == "init":
-                main_module_path: str | None
-                sys.path, main_module_path = args
-                del sys.modules["__main__"]
-                if main_module_path and os.path.isfile(main_module_path):
-                    # Load the parent's main module but as __mp_main__ instead of
-                    # __main__ (like multiprocessing does) to avoid infinite recursion
-                    try:
-                        spec = spec_from_file_location("__mp_main__", main_module_path)
-                        if spec and spec.loader:
-                            main = module_from_spec(spec)
-                            spec.loader.exec_module(main)
-                            sys.modules["__main__"] = main
-                    except BaseException as exc:
-                        exception = exc
-        try:
-            if exception is not None:
-                status = b"EXCEPTION"
-                pickled = pickle.dumps(exception, pickle.HIGHEST_PROTOCOL)
-            else:
+            # Read command length (first 8 bytes, big endian)
+            length_bytes = stdin.read(8)
+            if not length_bytes:
+                break
+            length = int.from_bytes(length_bytes, 'big')
+            
+            # Read the pickled command
+            pickled_cmd = stdin.read(length)
+            if not pickled_cmd:
+                break
+                
+            cmd, *args = pickle.loads(pickled_cmd)
+            
+            if cmd == "init":
+                # Initialize worker with given paths
+                sys.path = args[0]
+                if args[1] is not None:
+                    main_module = module_from_spec(spec_from_file_location("__main__", args[1]))
+                    sys.modules["__main__"] = main_module
+                response = pickle.dumps(None, protocol=pickle.HIGHEST_PROTOCOL)
                 status = b"RETURN"
-                pickled = pickle.dumps(retval, pickle.HIGHEST_PROTOCOL)
+            elif cmd == "run":
+                # Execute the function with given arguments
+                func, pos_args = args
+                try:
+                    retval = func(*pos_args)
+                    response = pickle.dumps(retval, protocol=pickle.HIGHEST_PROTOCOL)
+                    status = b"RETURN"
+                except BaseException as exc:
+                    response = pickle.dumps(exc, protocol=pickle.HIGHEST_PROTOCOL)
+                    status = b"EXCEPTION"
+            else:
+                raise ValueError(f"Unknown command: {cmd}")
+                
+            # Send response
+            stdout.write(status + b" " + str(len(response)).encode() + b"\n")
+            stdout.write(response)
+            stdout.flush()
+            
+        except (BrokenPipeError, EOFError):
+            break
         except BaseException as exc:
-            exception = exc
-            status = b"EXCEPTION"
-            pickled = pickle.dumps(exc, pickle.HIGHEST_PROTOCOL)
-
-        stdout.buffer.write(b"%s %d\n" % (status, len(pickled)))
-        stdout.buffer.write(pickled)
-
-        # Respect SIGTERM
-        if isinstance(exception, SystemExit):
-            raise exception
+            # Send exception back to main process
+            response = pickle.dumps(exc, protocol=pickle.HIGHEST_PROTOCOL)
+            stdout.write(b"EXCEPTION " + str(len(response)).encode() + b"\n")
+            stdout.write(response)
+            stdout.flush()
+            break
 
 
 if __name__ == "__main__":
