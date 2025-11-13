@@ -576,7 +576,6 @@ class CancelScope(BaseCancelScope):
         self._deadline = float(value)
         if self._timeout_handle is not None:
             self._timeout_handle.cancel()
-            self._timeout_handle = None
 
         if self._active and not self._cancel_called:
             self._timeout()
