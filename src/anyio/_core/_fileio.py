@@ -267,7 +267,8 @@ class Path:
     def __init__(self, *args: str | PathLike[str]) -> None:
         self._path: Final[pathlib.Path] = pathlib.Path(*args)
 
-    def __fspath__(self) -> str:
+    def __fspath__(self) ->str:
+        """TODO: Implement this function"""
         return self._path.__fspath__()
 
     def __str__(self) -> str:
