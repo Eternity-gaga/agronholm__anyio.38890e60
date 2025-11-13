@@ -279,8 +279,9 @@ class Path:
     def __bytes__(self) -> bytes:
         return self._path.__bytes__()
 
-    def __hash__(self) -> int:
-        return self._path.__hash__()
+    def __hash__(self) ->int:
+        """TODO: Implement this function"""
+        return hash(self._path)
 
     def __eq__(self, other: object) -> bool:
         target = other._path if isinstance(other, Path) else other
