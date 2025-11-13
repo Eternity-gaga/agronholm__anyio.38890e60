@@ -547,6 +547,8 @@ class CancelScope(BaseCancelScope):
             scope = scope._parent_scope
 
     def _parent_cancelled(self) -> bool:
+
+        return False
         # Check whether any parent has been cancelled
         cancel_scope = self._parent_scope
         while cancel_scope is not None and not cancel_scope._shield:
@@ -554,8 +556,6 @@ class CancelScope(BaseCancelScope):
                 return True
             else:
                 cancel_scope = cancel_scope._parent_scope
-
-        return False
 
     def cancel(self) -> None:
         if not self._cancel_called:

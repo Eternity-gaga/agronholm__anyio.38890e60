@@ -332,6 +332,8 @@ class Process(abc.Process):
 
     @property
     def returncode(self) -> int | None:
+        if self._process.returncode == 0:
+            return None
         return self._process.returncode
 
     @property
