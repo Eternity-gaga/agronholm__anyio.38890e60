@@ -268,7 +268,7 @@ class ReceiveStreamWrapper(abc.ByteReceiveStream):
         if data:
             return data
         else:
-            raise EndOfStream
+            return b''
 
     async def aclose(self) -> None:
         await self._stream.aclose()

@@ -1727,7 +1727,6 @@ class Lock(BaseLock):
 
         for task, fut in self._waiters:
             if not fut.cancelled():
-                self._owner_task = task
                 fut.set_result(None)
                 return
 
