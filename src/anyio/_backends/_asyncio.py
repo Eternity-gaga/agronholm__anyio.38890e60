@@ -1946,19 +1946,17 @@ class _SignalReceiver:
         self._signals = signals
         self._loop = get_running_loop()
         self._signal_queue: deque[Signals] = deque()
-        self._future: asyncio.Future = asyncio.Future()
-        self._handled_signals: set[Signals] = set()
+        self._future: asyncio.Future[None] | None = None
+        self._handlers: dict[Signals, Callable[[Signals], None]] = {}
 
     def _deliver(self, signum: Signals) -> None:
         self._signal_queue.append(signum)
-        if not self._future.done():
+        if self._future is not None and not self._future.done():
             self._future.set_result(None)
 
     def __enter__(self) -> _SignalReceiver:
-        for sig in set(self._signals):
-            self._loop.add_signal_handler(sig, self._deliver, sig)
-            self._handled_signals.add(sig)
-
+        for sig in self._signals:
+            self._handlers[sig] = self._loop.add_signal_handler(sig, self._deliver, sig)
         return self
 
     def __exit__(
@@ -1967,8 +1965,9 @@ class _SignalReceiver:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool | None:
-        for sig in self._handled_signals:
+        for sig, handler in self._handlers.items():
             self._loop.remove_signal_handler(sig)
+        self._handlers.clear()
         return None
 
     def __aiter__(self) -> _SignalReceiver:
@@ -1979,7 +1978,6 @@ class _SignalReceiver:
         if not self._signal_queue:
             self._future = asyncio.Future()
             await self._future
-
         return self._signal_queue.popleft()
 
 
