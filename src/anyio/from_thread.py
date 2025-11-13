@@ -257,11 +257,18 @@ class BlockingPortal:
         raise NotImplementedError
 
     @overload
-    def call(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
-        *args: Unpack[PosArgsT],
-    ) -> T_Retval: ...
+    def call(self, func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]], *
+        args: Unpack[PosArgsT]) ->T_Retval:
+        """
+        Call the given function in the event loop thread.
+
+        If the callable returns a coroutine object, it is awaited on.
+
+        :param func: any callable
+        :raises RuntimeError: if the portal is not running or if this method is called
+            from within the event loop thread
+        """
+        return cast(T_Retval, self.start_task_soon(func, *args).result())
 
     @overload
     def call(
