@@ -401,9 +401,9 @@ class _TrioSocketMixin(Generic[T_SockAddr]):
         elif self._trio_socket.fileno() < 0 and self._closed:
             raise ClosedResourceError from None
         elif isinstance(exc, OSError):
-            raise BrokenResourceError from exc
-        else:
             raise exc
+        else:
+            raise BrokenResourceError from exc
 
 
 class SocketStream(_TrioSocketMixin, abc.SocketStream):
