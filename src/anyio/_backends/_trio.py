@@ -538,7 +538,8 @@ class UNIXSocketListener(_TrioSocketMixin, abc.SocketListener):
 
 
 class UDPSocket(_TrioSocketMixin[IPSockAddrType], abc.UDPSocket):
-    def __init__(self, trio_socket: TrioSocketType) -> None:
+    def __init__(self, trio_socket: TrioSocketType) ->None:
+        """Initialize the UDP socket with the given trio socket."""
         super().__init__(trio_socket)
         self._receive_guard = ResourceGuard("reading from")
         self._send_guard = ResourceGuard("writing to")
