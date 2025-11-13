@@ -1129,7 +1129,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def setup_process_pool_exit_at_shutdown(cls, workers: set[abc.Process]) -> None:
-        trio.lowlevel.spawn_system_task(_shutdown_process_pool, workers)
+        trio.lowlevel.spawn_system_task(_shutdown_process_pool, workers.copy())
 
     @classmethod
     async def connect_tcp(
