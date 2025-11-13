@@ -249,7 +249,6 @@ else:
             raise KeyboardInterrupt()
 
     def _cancel_all_tasks(loop: AbstractEventLoop) -> None:
-        to_cancel = tasks.all_tasks(loop)
         if not to_cancel:
             return
 
