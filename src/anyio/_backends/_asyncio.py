@@ -2036,8 +2036,6 @@ class TestRunner(abc.TestRunner):
             import uvloop
 
             loop_factory = uvloop.new_event_loop
-
-        self._runner = Runner(debug=debug, loop_factory=loop_factory)
         self._exceptions: list[BaseException] = []
         self._runner_task: asyncio.Task | None = None
 
