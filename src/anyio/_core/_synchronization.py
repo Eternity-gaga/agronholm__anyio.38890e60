@@ -339,79 +339,71 @@ class Condition:
 
 
 class Semaphore:
-    def __new__(
-        cls,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ) -> Semaphore:
+    def __new__(cls, initial_value: int, *, max_value: (int | None)=None,
+        fast_acquire: bool=False) -> Semaphore:
         try:
-            return get_async_backend().create_semaphore(
-                initial_value, max_value=max_value, fast_acquire=fast_acquire
-            )
+            return get_async_backend().create_semaphore(initial_value, max_value=max_value)
         except AsyncLibraryNotFoundError:
-            return SemaphoreAdapter(initial_value, max_value=max_value)
+            return SemaphoreAdapter(initial_value, max_value=max_value, fast_acquire=fast_acquire)
 
-    def __init__(
-        self,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ):
-        if not isinstance(initial_value, int):
-            raise TypeError("initial_value must be an integer")
-        if initial_value < 0:
-            raise ValueError("initial_value must be >= 0")
-        if max_value is not None:
-            if not isinstance(max_value, int):
-                raise TypeError("max_value must be an integer or None")
-            if max_value < initial_value:
-                raise ValueError(
-                    "max_value must be equal to or higher than initial_value"
-                )
-
+    def __init__(self, initial_value: int, *, max_value: (int | None)=None,
+        fast_acquire: bool=False):
+        self._initial_value = initial_value
+        self._max_value = max_value
         self._fast_acquire = fast_acquire
+        self._waiters = deque()
+        self._value = initial_value
 
     async def __aenter__(self) -> Semaphore:
         await self.acquire()
         return self
 
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
+    async def __aexit__(self, exc_type: (type[BaseException] | None),
+        exc_val: (BaseException | None), exc_tb: (TracebackType | None)
+        ) -> None:
         self.release()
 
     async def acquire(self) -> None:
         """Decrement the semaphore value, blocking if necessary."""
-        raise NotImplementedError
+        await checkpoint()
+        if self._value <= 0:
+            event = Event()
+            self._waiters.append(event)
+            try:
+                await event.wait()
+            except BaseException:
+                if not event.is_set():
+                    self._waiters.remove(event)
+                raise
+        self._value -= 1
 
     def acquire_nowait(self) -> None:
         """
         Acquire the underlying lock, without blocking.
 
         :raises ~anyio.WouldBlock: if the operation would block
-
         """
-        raise NotImplementedError
+        if self._value <= 0:
+            raise WouldBlock
+        self._value -= 1
 
     def release(self) -> None:
         """Increment the semaphore value."""
-        raise NotImplementedError
+        if self._max_value is not None and self._value >= self._max_value:
+            raise ValueError("Semaphore released too many times")
+        self._value += 1
+        if self._waiters:
+            self._waiters.popleft().set()
 
     @property
     def value(self) -> int:
         """The current value of the semaphore."""
-        raise NotImplementedError
+        return self._value
 
     @property
-    def max_value(self) -> int | None:
+    def max_value(self) -> (int | None):
         """The maximum value of the semaphore."""
-        raise NotImplementedError
+        return self._max_value
 
     def statistics(self) -> SemaphoreStatistics:
         """
@@ -419,7 +411,7 @@ class Semaphore:
 
         .. versionadded:: 3.0
         """
-        raise NotImplementedError
+        return SemaphoreStatistics(tasks_waiting=len(self._waiters))
 
 
 class SemaphoreAdapter(Semaphore):
