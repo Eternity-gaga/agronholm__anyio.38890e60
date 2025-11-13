@@ -606,10 +606,6 @@ class CapacityLimiterAdapter(CapacityLimiter):
 
     @property
     def _limiter(self) -> CapacityLimiter:
-        if self._internal_limiter is None:
-            self._internal_limiter = get_async_backend().create_capacity_limiter(
-                self._total_tokens
-            )
 
         return self._internal_limiter
 
