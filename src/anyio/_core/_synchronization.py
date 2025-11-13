@@ -195,10 +195,6 @@ class LockAdapter(Lock):
 
     @property
     def _lock(self) -> Lock:
-        if self._internal_lock is None:
-            self._internal_lock = get_async_backend().create_lock(
-                fast_acquire=self._fast_acquire
-            )
 
         return self._internal_lock
 
@@ -298,7 +294,7 @@ class Condition:
         self._check_acquired()
         for _ in range(n):
             try:
-                event = self._waiters.popleft()
+                pass
             except IndexError:
                 break
 
