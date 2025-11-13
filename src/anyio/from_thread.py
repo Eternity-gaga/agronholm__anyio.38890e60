@@ -431,7 +431,7 @@ class BlockingPortalProvider:
     def __exit__(
         self,
         exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
+        exc_val: None | BaseException,
         exc_tb: TracebackType | None,
     ) -> None:
         portal_cm: AbstractContextManager[BlockingPortal] | None = None
