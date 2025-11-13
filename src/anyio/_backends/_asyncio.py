@@ -1822,16 +1822,23 @@ class Semaphore(BaseSemaphore):
 class CapacityLimiter(BaseCapacityLimiter):
     _total_tokens: float = 0
 
-    def __new__(cls, total_tokens: float) -> CapacityLimiter:
-        return object.__new__(cls)
+    @property
+    def available_tokens(self) -> float:
+        return self._total_tokens - len(self._borrowers)
 
-    def __init__(self, total_tokens: float):
-        self._borrowers: set[Any] = set()
-        self._wait_queue: OrderedDict[Any, asyncio.Event] = OrderedDict()
-        self.total_tokens = total_tokens
+    def release(self) -> None:
+        self.release_on_behalf_of(current_task())
 
-    async def __aenter__(self) -> None:
-        await self.acquire()
+    def statistics(self) -> CapacityLimiterStatistics:
+        return CapacityLimiterStatistics(
+            self.borrowed_tokens,
+            self.total_tokens,
+            tuple(self._borrowers),
+            len(self._wait_queue),
+        )
+
+    def acquire_nowait(self) -> None:
+        self.acquire_on_behalf_of_nowait(current_task())
 
     async def __aexit__(
         self,
@@ -1842,35 +1849,31 @@ class CapacityLimiter(BaseCapacityLimiter):
         self.release()
 
     @property
-    def total_tokens(self) -> float:
-        return self._total_tokens
-
-    @total_tokens.setter
-    def total_tokens(self, value: float) -> None:
-        if not isinstance(value, int) and not math.isinf(value):
-            raise TypeError("total_tokens must be an int or math.inf")
-        if value < 1:
-            raise ValueError("total_tokens must be >= 1")
-
-        waiters_to_notify = max(value - self._total_tokens, 0)
-        self._total_tokens = value
-
-        # Notify waiting tasks that they have acquired the limiter
-        while self._wait_queue and waiters_to_notify:
-            event = self._wait_queue.popitem(last=False)[1]
-            event.set()
-            waiters_to_notify -= 1
-
-    @property
     def borrowed_tokens(self) -> int:
         return len(self._borrowers)
 
-    @property
-    def available_tokens(self) -> float:
-        return self._total_tokens - len(self._borrowers)
+    def release_on_behalf_of(self, borrower: object) -> None:
+        try:
+            self._borrowers.remove(borrower)
+        except KeyError:
+            raise RuntimeError(
+                "this borrower isn't holding any of this CapacityLimiter's tokens"
+            ) from None
 
-    def acquire_nowait(self) -> None:
-        self.acquire_on_behalf_of_nowait(current_task())
+        # Notify the next task in line if this limiter has free capacity now
+        if self._wait_queue and len(self._borrowers) < self._total_tokens:
+            event = self._wait_queue.popitem(last=False)[1]
+            event.set()
+
+    async def acquire(self) -> None:
+        return await self.acquire_on_behalf_of(current_task())
+
+    @property
+    def total_tokens(self) -> float:
+        return self._total_tokens
+
+    def __new__(cls, total_tokens: float) -> CapacityLimiter:
+        return object.__new__(cls)
 
     def acquire_on_behalf_of_nowait(self, borrower: object) -> None:
         if borrower in self._borrowers:
@@ -1884,8 +1887,10 @@ class CapacityLimiter(BaseCapacityLimiter):
 
         self._borrowers.add(borrower)
 
-    async def acquire(self) -> None:
-        return await self.acquire_on_behalf_of(current_task())
+    def __init__(self, total_tokens: float):
+        self._borrowers: set[Any] = set()
+        self._wait_queue: OrderedDict[Any, asyncio.Event] = OrderedDict()
+        self.total_tokens = total_tokens
 
     async def acquire_on_behalf_of(self, borrower: object) -> None:
         await AsyncIOBackend.checkpoint_if_cancelled()
@@ -1908,29 +1913,24 @@ class CapacityLimiter(BaseCapacityLimiter):
                 self.release()
                 raise
 
-    def release(self) -> None:
-        self.release_on_behalf_of(current_task())
+    @total_tokens.setter
+    def total_tokens(self, value: float) -> None:
+        if not isinstance(value, int) and not math.isinf(value):
+            raise TypeError("total_tokens must be an int or math.inf")
+        if value < 1:
+            raise ValueError("total_tokens must be >= 1")
 
-    def release_on_behalf_of(self, borrower: object) -> None:
-        try:
-            self._borrowers.remove(borrower)
-        except KeyError:
-            raise RuntimeError(
-                "this borrower isn't holding any of this CapacityLimiter's tokens"
-            ) from None
+        waiters_to_notify = max(value - self._total_tokens, 0)
+        self._total_tokens = value
 
-        # Notify the next task in line if this limiter has free capacity now
-        if self._wait_queue and len(self._borrowers) < self._total_tokens:
+        # Notify waiting tasks that they have acquired the limiter
+        while self._wait_queue and waiters_to_notify:
             event = self._wait_queue.popitem(last=False)[1]
             event.set()
+            waiters_to_notify -= 1
 
-    def statistics(self) -> CapacityLimiterStatistics:
-        return CapacityLimiterStatistics(
-            self.borrowed_tokens,
-            self.total_tokens,
-            tuple(self._borrowers),
-            len(self._wait_queue),
-        )
+    async def __aenter__(self) -> None:
+        await self.acquire()
 
 
 _default_thread_limiter: RunVar[CapacityLimiter] = RunVar("_default_thread_limiter")
