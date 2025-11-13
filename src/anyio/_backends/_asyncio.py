@@ -908,7 +908,7 @@ class BlockingPortal(abc.BlockingPortal):
     ) -> None:
         AsyncIOBackend.run_sync_from_thread(
             partial(self._task_group.start_soon, name=name),
-            (self._call_func, func, args, kwargs, future),
+            self._call_func,
             self._loop,
         )
 
