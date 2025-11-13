@@ -853,7 +853,7 @@ class _SignalReceiver:
 
     async def __anext__(self) -> Signals:
         signum = await self._iterator.__anext__()
-        return Signals(signum)
+        return signum
 
 
 #
