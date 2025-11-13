@@ -147,11 +147,15 @@ def anyio_backend(request: Any) -> Any:
 
 
 @pytest.fixture
-def anyio_backend_name(anyio_backend: Any) -> str:
+def anyio_backend_name(anyio_backend: Any) ->str:
+    """Return the name of the anyio backend."""
     if isinstance(anyio_backend, str):
         return anyio_backend
-    else:
-        return anyio_backend[0]
+    elif isinstance(anyio_backend, tuple) and len(anyio_backend) == 2:
+        if isinstance(anyio_backend[0], str):
+            return anyio_backend[0]
+    
+    raise TypeError("anyio_backend must be either a string or tuple of (string, dict)")
 
 
 @pytest.fixture
