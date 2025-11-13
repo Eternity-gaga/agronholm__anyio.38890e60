@@ -147,6 +147,8 @@ class RunVar(Generic[T]):
         if token._redeemed:
             raise ValueError("This token has already been used")
 
+        token._redeemed = True
+
         if token._value is _NoValueSet.NO_VALUE_SET:
             try:
                 del self._current_vars[self._name]
@@ -154,8 +156,6 @@ class RunVar(Generic[T]):
                 pass
         else:
             self._current_vars[self._name] = token._value
-
-        token._redeemed = True
 
     def __repr__(self) -> str:
         return f"<RunVar name={self._name!r}>"
