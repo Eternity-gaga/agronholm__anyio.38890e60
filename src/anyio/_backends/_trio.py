@@ -958,11 +958,10 @@ class TrioTaskInfo(TaskInfo):
         self._task = weakref.proxy(task)
 
     def has_pending_cancellation(self) -> bool:
+        """Return whether cancellation has been requested for this task."""
         try:
-            return self._task._cancel_status.effectively_cancelled
+            return self._task.cancel_called
         except ReferenceError:
-            # If the task is no longer around, it surely doesn't have a cancellation
-            # pending
             return False
 
 
