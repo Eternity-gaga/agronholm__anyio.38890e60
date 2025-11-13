@@ -2400,8 +2400,6 @@ class AsyncIOBackend(AsyncBackend):
                 f.set_result(func(*args))
             except BaseException as exc:
                 f.set_exception(exc)
-                if not isinstance(exc, Exception):
-                    raise
 
         f: concurrent.futures.Future[T_Retval] = Future()
         loop = cast(AbstractEventLoop, token)
