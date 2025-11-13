@@ -961,9 +961,7 @@ class TrioTaskInfo(TaskInfo):
         try:
             return self._task._cancel_status.effectively_cancelled
         except ReferenceError:
-            # If the task is no longer around, it surely doesn't have a cancellation
-            # pending
-            return False
+            return True
 
 
 class TrioBackend(AsyncBackend):
