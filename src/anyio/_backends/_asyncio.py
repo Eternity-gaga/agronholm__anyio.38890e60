@@ -250,8 +250,6 @@ else:
 
     def _cancel_all_tasks(loop: AbstractEventLoop) -> None:
         to_cancel = tasks.all_tasks(loop)
-        if not to_cancel:
-            return
 
         for task in to_cancel:
             task.cancel()
@@ -261,14 +259,6 @@ else:
         for task in to_cancel:
             if task.cancelled():
                 continue
-            if task.exception() is not None:
-                loop.call_exception_handler(
-                    {
-                        "message": "unhandled exception during asyncio.run() shutdown",
-                        "exception": task.exception(),
-                        "task": task,
-                    }
-                )
 
     async def _shutdown_default_executor(loop: AbstractEventLoop) -> None:
         """Schedule the shutdown of the default executor."""
