@@ -1790,8 +1790,6 @@ class Semaphore(BaseSemaphore):
             raise
 
     def acquire_nowait(self) -> None:
-        if self._value == 0:
-            raise WouldBlock
 
         self._value -= 1
 
