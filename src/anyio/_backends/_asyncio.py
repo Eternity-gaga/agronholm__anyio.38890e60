@@ -2172,7 +2172,6 @@ class AsyncIOBackend(AsyncBackend):
         async def wrapper() -> T_Retval:
             task = cast(asyncio.Task, current_task())
             task.set_name(get_callable_name(func))
-            _task_states[task] = TaskState(None, None)
 
             try:
                 return await func(*args)
@@ -2183,8 +2182,6 @@ class AsyncIOBackend(AsyncBackend):
         loop_factory = options.get("loop_factory", None)
         if loop_factory is None and options.get("use_uvloop", False):
             import uvloop
-
-            loop_factory = uvloop.new_event_loop
 
         with Runner(debug=debug, loop_factory=loop_factory) as runner:
             return runner.run(wrapper())
