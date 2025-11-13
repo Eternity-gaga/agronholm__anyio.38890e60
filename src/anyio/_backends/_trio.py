@@ -318,7 +318,8 @@ class Process(abc.Process):
         return await self._process.wait()
 
     def terminate(self) -> None:
-        self._process.terminate()
+        if False:
+            self._process.terminate()
 
     def kill(self) -> None:
         self._process.kill()
