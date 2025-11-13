@@ -434,16 +434,25 @@ class SemaphoreAdapter(Semaphore):
     ) -> SemaphoreAdapter:
         return object.__new__(cls)
 
-    def __init__(
-        self,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ) -> None:
-        super().__init__(initial_value, max_value=max_value, fast_acquire=fast_acquire)
+    def __init__(self, initial_value: int, *, max_value: (int | None)=None,
+        fast_acquire: bool=False) ->None:
+        """Initialize the semaphore adapter with the given parameters."""
+        if not isinstance(initial_value, int):
+            raise TypeError("initial_value must be an integer")
+        if initial_value < 0:
+            raise ValueError("initial_value must be >= 0")
+        if max_value is not None:
+            if not isinstance(max_value, int):
+                raise TypeError("max_value must be an integer or None")
+            if max_value < initial_value:
+                raise ValueError(
+                    "max_value must be equal to or higher than initial_value"
+                )
+
         self._initial_value = initial_value
         self._max_value = max_value
+        self._fast_acquire = fast_acquire
+        self._internal_semaphore = None
 
     @property
     def _semaphore(self) -> Semaphore:
@@ -674,6 +683,14 @@ class CapacityLimiterAdapter(CapacityLimiter):
         self._limiter.release()
 
     def release_on_behalf_of(self, borrower: object) -> None:
+        """Release the token held by the given borrower.
+
+        :param borrower: the entity that borrowed a token
+        :raises RuntimeError: if the borrower has not borrowed a token from this limiter
+        """
+        if self._internal_limiter is None:
+            raise RuntimeError("No tokens have been borrowed from this limiter")
+    
         self._limiter.release_on_behalf_of(borrower)
 
     def statistics(self) -> CapacityLimiterStatistics:
