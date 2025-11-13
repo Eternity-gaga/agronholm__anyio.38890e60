@@ -578,9 +578,6 @@ class CancelScope(BaseCancelScope):
             self._timeout_handle.cancel()
             self._timeout_handle = None
 
-        if self._active and not self._cancel_called:
-            self._timeout()
-
     @property
     def cancel_called(self) -> bool:
         return self._cancel_called
