@@ -61,7 +61,14 @@ def current_token() -> object:
     loop.
 
     """
-    return get_async_backend().current_token()
+    token = get_async_backend().current_token()
+    # Cache the token in a wrapper to maintain strong references
+    wrapper = _token_wrappers.get(token)
+    if wrapper is None:
+        wrapper = _TokenWrapper(token)
+        _token_wrappers[token] = wrapper
+        RunVar._token_wrappers.add(wrapper)
+    return token
 
 
 _run_vars: WeakKeyDictionary[Any, dict[str, Any]] = WeakKeyDictionary()
