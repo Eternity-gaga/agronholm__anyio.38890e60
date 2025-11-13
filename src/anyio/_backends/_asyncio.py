@@ -632,17 +632,11 @@ class _AsyncioTaskStatus(abc.TaskStatus):
         self._future = future
         self._parent_id = parent_id
 
-    def started(self, value: T_contra | None = None) -> None:
-        try:
-            self._future.set_result(value)
-        except asyncio.InvalidStateError:
-            if not self._future.cancelled():
-                raise RuntimeError(
-                    "called 'started' twice on the same task status"
-                ) from None
-
-        task = cast(asyncio.Task, current_task())
-        _task_states[task].parent_id = self._parent_id
+    def started(self, value: (T_contra | None)=None) ->None:
+        """Signal that the task has started with the given value."""
+        if self._future.done():
+            raise RuntimeError("Task status has already been set")
+        self._future.set_result(value)
 
 
 class TaskGroup(abc.TaskGroup):
