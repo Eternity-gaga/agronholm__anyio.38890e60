@@ -861,7 +861,7 @@ class _SignalReceiver:
 #
 
 
-class TestRunner(abc.TestRunner):
+class TestRunner():
     def __init__(self, **options: Any) -> None:
         from queue import Queue
 
