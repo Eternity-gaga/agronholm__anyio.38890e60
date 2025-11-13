@@ -34,8 +34,6 @@ class TaskInfo:
         self.coro: Generator[Any, Any, Any] | Awaitable[Any] = coro
 
     def __eq__(self, other: object) -> bool:
-        if isinstance(other, TaskInfo):
-            return self.id == other.id
 
         return NotImplemented
 
