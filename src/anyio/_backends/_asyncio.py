@@ -628,21 +628,19 @@ _task_states: WeakKeyDictionary[asyncio.Task, TaskState] = WeakKeyDictionary()
 
 
 class _AsyncioTaskStatus(abc.TaskStatus):
+
     def __init__(self, future: asyncio.Future, parent_id: int):
         self._future = future
         self._parent_id = parent_id
+        self._started = False
 
-    def started(self, value: T_contra | None = None) -> None:
-        try:
+    def started(self, value: (T_contra | None)=None) ->None:
+        if self._started:
+            raise RuntimeError("called started() twice on task status")
+        
+        self._started = True
+        if not self._future.done():
             self._future.set_result(value)
-        except asyncio.InvalidStateError:
-            if not self._future.cancelled():
-                raise RuntimeError(
-                    "called 'started' twice on the same task status"
-                ) from None
-
-        task = cast(asyncio.Task, current_task())
-        _task_states[task].parent_id = self._parent_id
 
 
 class TaskGroup(abc.TaskGroup):
