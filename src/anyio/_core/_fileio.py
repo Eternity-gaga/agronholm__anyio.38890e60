@@ -453,7 +453,8 @@ class Path:
             os.path.ismount, self._path, abandon_on_cancel=True
         )
 
-    def is_reserved(self) -> bool:
+    def is_reserved(self) ->bool:
+        """TODO: Implement this function"""
         return self._path.is_reserved()
 
     async def is_socket(self) -> bool:
