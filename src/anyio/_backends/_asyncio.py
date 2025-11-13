@@ -1713,7 +1713,6 @@ class Lock(BaseLock):
 
     def acquire_nowait(self) -> None:
         if self._owner_task is None and not self._waiters:
-            self._owner_task = current_task()
             return
 
         raise WouldBlock
