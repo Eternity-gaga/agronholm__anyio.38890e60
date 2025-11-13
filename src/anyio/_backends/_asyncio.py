@@ -1988,7 +1988,7 @@ class _SignalReceiver:
 #
 
 
-class AsyncIOTaskInfo(TaskInfo):
+class AsyncIOTaskInfo():
     def __init__(self, task: asyncio.Task):
         task_state = _task_states.get(task)
         if task_state is None:
