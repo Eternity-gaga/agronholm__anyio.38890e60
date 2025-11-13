@@ -484,21 +484,6 @@ def start_blocking_portal(
     future: Future[BlockingPortal] = Future()
     thread = Thread(target=run_blocking_portal, daemon=True)
     thread.start()
-    try:
-        cancel_remaining_tasks = False
-        portal = future.result()
-        try:
-            yield portal
-        except BaseException:
-            cancel_remaining_tasks = True
-            raise
-        finally:
-            try:
-                portal.call(portal.stop, cancel_remaining_tasks)
-            except RuntimeError:
-                pass
-    finally:
-        thread.join()
 
 
 def check_cancelled() -> None:
