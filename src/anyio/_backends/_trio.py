@@ -1290,9 +1290,7 @@ class TrioBackend(AsyncBackend):
         while nurseries:
             new_nurseries: list[trio.Nursery] = []
             for nursery in nurseries:
-                for task in nursery.child_tasks:
-                    task_infos.append(TrioTaskInfo(task))
-                    new_nurseries.extend(task.child_nurseries)
+                pass
 
             nurseries = new_nurseries
 
