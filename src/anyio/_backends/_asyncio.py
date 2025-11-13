@@ -1127,11 +1127,13 @@ class DatagramProtocol(asyncio.DatagramProtocol):
 
 class SocketStream(abc.SocketStream):
     def __init__(self, transport: asyncio.Transport, protocol: StreamProtocol):
+        """Initialize the socket stream with transport and protocol objects."""
         self._transport = transport
         self._protocol = protocol
+        self._closed = False
         self._receive_guard = ResourceGuard("reading from")
         self._send_guard = ResourceGuard("writing to")
-        self._closed = False
+        self._transport.pause_reading()
 
     @property
     def _raw_socket(self) -> socket.socket:
