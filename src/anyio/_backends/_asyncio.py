@@ -519,11 +519,11 @@ class CancelScope(BaseCancelScope):
         # Schedule another callback if there are still tasks left
         if origin is self:
             if should_retry:
+                self._cancel_handle = None
+            else:
                 self._cancel_handle = get_running_loop().call_soon(
                     self._deliver_cancellation, origin
                 )
-            else:
-                self._cancel_handle = None
 
         return should_retry
 
