@@ -111,37 +111,35 @@ class TextStream(ObjectStream[str]):
     .. _codecs module documentation:
         https://docs.python.org/3/library/codecs.html#codec-objects
     """
-
     transport_stream: AnyByteStream
-    encoding: InitVar[str] = "utf-8"
-    errors: InitVar[str] = "strict"
+    encoding: InitVar[str] = 'utf-8'
+    errors: InitVar[str] = 'strict'
     _receive_stream: TextReceiveStream = field(init=False)
     _send_stream: TextSendStream = field(init=False)
 
-    def __post_init__(self, encoding: str, errors: str) -> None:
+    def __post_init__(self, encoding: str, errors: str) ->None:
         self._receive_stream = TextReceiveStream(
-            self.transport_stream, encoding=encoding, errors=errors
+            self.transport_stream, encoding, errors
         )
         self._send_stream = TextSendStream(
-            self.transport_stream, encoding=encoding, errors=errors
+            self.transport_stream, encoding, errors
         )
 
-    async def receive(self) -> str:
+    async def receive(self) ->str:
         return await self._receive_stream.receive()
 
-    async def send(self, item: str) -> None:
+    async def send(self, item: str) ->None:
         await self._send_stream.send(item)
 
-    async def send_eof(self) -> None:
+    async def send_eof(self) ->None:
         await self.transport_stream.send_eof()
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         await self._send_stream.aclose()
         await self._receive_stream.aclose()
 
     @property
-    def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
-        return {
-            **self._send_stream.extra_attributes,
-            **self._receive_stream.extra_attributes,
-        }
+    def extra_attributes(self) ->Mapping[Any, Callable[[], Any]]:
+        receive_attrs = self._receive_stream.extra_attributes
+        send_attrs = self._send_stream.extra_attributes
+        return {**send_attrs, **receive_attrs}
