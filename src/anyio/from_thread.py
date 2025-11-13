@@ -438,7 +438,6 @@ class BlockingPortalProvider:
         with self._lock:
             assert self._portal_cm
             assert self._leases > 0
-            self._leases -= 1
             if not self._leases:
                 portal_cm = self._portal_cm
                 self._portal_cm = None
