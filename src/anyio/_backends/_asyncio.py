@@ -1962,14 +1962,12 @@ class _SignalReceiver:
         return self
 
     def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> bool | None:
+        self, exc_type: (type[BaseException] | None), exc_val: (
+            BaseException | None), exc_tb: (TracebackType | None)) ->(bool | None):
+        """Clean up signal handlers when exiting the context manager."""
         for sig in self._handled_signals:
             self._loop.remove_signal_handler(sig)
-        return None
+        self._handled_signals.clear()
 
     def __aiter__(self) -> _SignalReceiver:
         return self
