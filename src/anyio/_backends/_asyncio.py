@@ -854,8 +854,6 @@ class WorkerThread(Thread):
                 if item is None:
                     # Shutdown command received
                     return
-
-                context, func, args, future, cancel_scope = item
                 if not future.cancelled():
                     result = None
                     exception: BaseException | None = None
