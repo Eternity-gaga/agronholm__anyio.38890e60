@@ -50,10 +50,12 @@ class TypedAttributeProvider:
         return {}
 
     @overload
-    def extra(self, attribute: T_Attr) -> T_Attr: ...
+    def extra(self, attribute: T_Attr) -> T_Attr:
+        ...
 
     @overload
-    def extra(self, attribute: T_Attr, default: T_Default) -> T_Attr | T_Default: ...
+    def extra(self, attribute: T_Attr, default: T_Default) -> T_Attr | T_Default:
+        ...
 
     @final
     def extra(self, attribute: Any, default: object = undefined) -> object:
@@ -73,9 +75,8 @@ class TypedAttributeProvider:
         try:
             getter = self.extra_attributes[attribute]
         except KeyError:
-            if default is undefined:
-                raise TypedAttributeLookupError("Attribute not found") from None
-            else:
+            if default is not undefined:
                 return default
-
+            raise TypedAttributeLookupError(f"Attribute {attribute!r} not found") from None
+        
         return getter()
