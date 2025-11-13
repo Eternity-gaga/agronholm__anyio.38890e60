@@ -1260,15 +1260,15 @@ class TrioBackend(AsyncBackend):
             raise BusyResourceError("writing to") from None
 
     @classmethod
-    def current_default_thread_limiter(cls) -> CapacityLimiter:
+    def current_default_thread_limiter(cls) ->CapacityLimiter:
+        """Return the current default thread limiter."""
         try:
-            return _capacity_limiter_wrapper.get()
+            limiter = _capacity_limiter_wrapper.get()
         except LookupError:
-            limiter = CapacityLimiter(
-                original=trio.to_thread.current_default_thread_limiter()
-            )
+            limiter = CapacityLimiter(40)
             _capacity_limiter_wrapper.set(limiter)
-            return limiter
+    
+        return limiter
 
     @classmethod
     def open_signal_receiver(
