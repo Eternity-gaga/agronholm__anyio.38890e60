@@ -297,10 +297,6 @@ class Condition:
         """Notify exactly n listeners."""
         self._check_acquired()
         for _ in range(n):
-            try:
-                event = self._waiters.popleft()
-            except IndexError:
-                break
 
             event.set()
 
