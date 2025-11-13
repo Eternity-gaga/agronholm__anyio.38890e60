@@ -236,11 +236,11 @@ def process_worker() -> None:
                         exception = exc
         try:
             if exception is not None:
-                status = b"EXCEPTION"
-                pickled = pickle.dumps(exception, pickle.HIGHEST_PROTOCOL)
-            else:
                 status = b"RETURN"
                 pickled = pickle.dumps(retval, pickle.HIGHEST_PROTOCOL)
+            else:
+                status = b"EXCEPTION"
+                pickled = pickle.dumps(exception, pickle.HIGHEST_PROTOCOL)
         except BaseException as exc:
             exception = exc
             status = b"EXCEPTION"
