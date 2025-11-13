@@ -102,15 +102,8 @@ class _BlockingAsyncContextManager(Generic[T_co], AbstractContextManager):
             self._enter_future.set_result(value)
 
         try:
-            # Wait for the sync context manager to exit.
-            # This next statement can raise `get_cancelled_exc_class()` if
-            # something went wrong in a task group in this async context
-            # manager.
             await self._exit_event.wait()
         finally:
-            # In case of cancellation, it could be that we end up here before
-            # `_BlockingAsyncContextManager.__exit__` is called, and an
-            # `_exit_exc_info` has been set.
             result = await self._async_cm.__aexit__(*self._exit_exc_info)
             return result
 
@@ -125,8 +118,8 @@ class _BlockingAsyncContextManager(Generic[T_co], AbstractContextManager):
         __exc_value: BaseException | None,
         __traceback: TracebackType | None,
     ) -> bool | None:
-        self._exit_exc_info = __exc_type, __exc_value, __traceback
         self._portal.call(self._exit_event.set)
+        self._exit_exc_info = __exc_type, __exc_value, __traceback
         return self._exit_future.result()
 
 
