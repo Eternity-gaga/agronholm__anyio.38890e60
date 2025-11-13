@@ -291,7 +291,8 @@ class BlockingPortal:
         func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
         *args: Unpack[PosArgsT],
         name: object = None,
-    ) -> Future[T_Retval]: ...
+    ) -> Future[T_Retval]:
+        ...
 
     @overload
     def start_task_soon(
