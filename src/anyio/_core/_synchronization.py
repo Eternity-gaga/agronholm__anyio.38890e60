@@ -293,15 +293,11 @@ class Condition:
         """Return True if the lock is set."""
         return self._lock.locked()
 
-    def notify(self, n: int = 1) -> None:
+    def notify(self, n: int=1) ->None:
         """Notify exactly n listeners."""
         self._check_acquired()
-        for _ in range(n):
-            try:
-                event = self._waiters.popleft()
-            except IndexError:
-                break
-
+        for _ in range(min(n, len(self._waiters))):
+            event = self._waiters.popleft()
             event.set()
 
     def notify_all(self) -> None:
