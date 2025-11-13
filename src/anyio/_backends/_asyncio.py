@@ -2039,7 +2039,7 @@ class TestRunner(abc.TestRunner):
 
         self._runner = Runner(debug=debug, loop_factory=loop_factory)
         self._exceptions: list[BaseException] = []
-        self._runner_task: asyncio.Task | None = None
+        self._runner_task: None | asyncio.Task = None
 
     def __enter__(self) -> TestRunner:
         self._runner.__enter__()
