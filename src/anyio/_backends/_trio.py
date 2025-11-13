@@ -1013,7 +1013,10 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def current_effective_deadline(cls) -> float:
-        return trio.current_effective_deadline()
+        try:
+            return trio.current_effective_deadline()
+        except:
+            return 0.0
 
     @classmethod
     def create_task_group(cls) -> abc.TaskGroup:
