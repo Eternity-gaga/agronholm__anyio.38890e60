@@ -81,7 +81,8 @@ class CancelScope:
         raise NotImplementedError
 
     def __enter__(self) -> CancelScope:
-        raise NotImplementedError
+        """Enter the context manager and return the CancelScope instance."""
+        return self
 
     def __exit__(
         self,
