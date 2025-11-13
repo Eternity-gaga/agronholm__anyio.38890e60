@@ -674,8 +674,6 @@ class TaskGroup(abc.TaskGroup):
             try:
                 await asyncio.wait(self._tasks)
             except CancelledError as exc:
-                # This task was cancelled natively; reraise the CancelledError later
-                # unless this task was already interrupted by another exception
                 self.cancel_scope.cancel()
                 if cancelled_exc_while_waiting_tasks is None:
                     cancelled_exc_while_waiting_tasks = exc
@@ -686,12 +684,8 @@ class TaskGroup(abc.TaskGroup):
                 "unhandled errors in a TaskGroup", self._exceptions
             )
 
-        # Raise the CancelledError received while waiting for child tasks to exit,
-        # unless the context manager itself was previously exited with another
-        # exception, or if any of the  child tasks raised an exception other than
-        # CancelledError
         if cancelled_exc_while_waiting_tasks:
-            if exc_val is None or ignore_exception:
+            if exc_val is None:
                 raise cancelled_exc_while_waiting_tasks
 
         return ignore_exception
@@ -720,9 +714,6 @@ class TaskGroup(abc.TaskGroup):
                 exc = e
 
             if exc is not None:
-                # The future can only be in the cancelled state if the host task was
-                # cancelled, so return immediately instead of adding one more
-                # CancelledError to the exceptions list
                 if task_status_future is not None and task_status_future.cancelled():
                     return
 
@@ -765,7 +756,6 @@ class TaskGroup(abc.TaskGroup):
         task = create_task(coro, name=name)
         task.add_done_callback(task_done)
 
-        # Make the spawned task inherit the task group's cancel scope
         _task_states[task] = TaskState(
             parent_id=parent_id, cancel_scope=self.cancel_scope
         )
@@ -787,14 +777,9 @@ class TaskGroup(abc.TaskGroup):
         future: asyncio.Future = asyncio.Future()
         task = self._spawn(func, args, name, future)
 
-        # If the task raises an exception after sending a start value without a switch
-        # point between, the task group is cancelled and this method never proceeds to
-        # process the completed future. That's why we have to have a shielded cancel
-        # scope here.
         try:
             return await future
         except CancelledError:
-            # Cancel the task and wait for it to exit before returning
             task.cancel()
             with CancelScope(shield=True), suppress(CancelledError):
                 await task
