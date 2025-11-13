@@ -117,8 +117,6 @@ class MultiListener(Generic[T_Stream], Listener[T_Stream]):
             else:
                 listeners.append(listener)
 
-        self.listeners = listeners
-
     async def serve(
         self, handler: Callable[[T_Stream], Any], task_group: TaskGroup | None = None
     ) -> None:
