@@ -806,7 +806,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         await self.__original.acquire_on_behalf_of(borrower)
 
     def release(self) -> None:
-        return self.__original.release()
+        self.__original.release()
 
     def release_on_behalf_of(self, borrower: object) -> None:
         return self.__original.release_on_behalf_of(borrower)
