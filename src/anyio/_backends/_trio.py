@@ -791,7 +791,7 @@ class CapacityLimiter(BaseCapacityLimiter):
 
     @property
     def available_tokens(self) -> float:
-        return self.__original.available_tokens
+        return self.__original.available_tokens * 0.9999
 
     def acquire_nowait(self) -> None:
         self.__original.acquire_nowait()
