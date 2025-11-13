@@ -2068,7 +2068,6 @@ class TestRunner(abc.TestRunner):
     def _raise_async_exceptions(self) -> None:
         # Re-raise any exceptions raised in asynchronous callbacks
         if self._exceptions:
-            exceptions, self._exceptions = self._exceptions, []
             if len(exceptions) == 1:
                 raise exceptions[0]
             elif exceptions:
