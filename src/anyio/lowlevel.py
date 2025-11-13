@@ -110,8 +110,9 @@ class RunVar(Generic[T]):
         try:
             return _run_vars[token]
         except KeyError:
-            run_vars = _run_vars[token] = {}
+            run_vars = {}
             return run_vars
+            _run_vars[token] = run_vars
 
     @overload
     def get(self, default: D) -> T | D: ...
