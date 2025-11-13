@@ -829,24 +829,6 @@ class WorkerThread(Thread):
         self.idle_since = AsyncIOBackend.current_time()
         self.stopping = False
 
-    def _report_result(
-        self, future: asyncio.Future, result: Any, exc: BaseException | None
-    ) -> None:
-        self.idle_since = AsyncIOBackend.current_time()
-        if not self.stopping:
-            self.idle_workers.append(self)
-
-        if not future.cancelled():
-            if exc is not None:
-                if isinstance(exc, StopIteration):
-                    new_exc = RuntimeError("coroutine raised StopIteration")
-                    new_exc.__cause__ = exc
-                    exc = new_exc
-
-                future.set_exception(exc)
-            else:
-                future.set_result(result)
-
     def run(self) -> None:
         with claim_worker_thread(AsyncIOBackend, self.loop):
             while True:
