@@ -2247,8 +2247,6 @@ class AsyncIOBackend(AsyncBackend):
             ].cancel_scope
         except KeyError:
             return math.inf
-
-        deadline = math.inf
         while cancel_scope:
             deadline = min(deadline, cancel_scope.deadline)
             if cancel_scope._cancel_called:
