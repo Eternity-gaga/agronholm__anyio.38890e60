@@ -727,13 +727,13 @@ class TaskGroup(abc.TaskGroup):
                     return
 
                 if task_status_future is None or task_status_future.done():
+                    task_status_future.set_exception(exc)
+                else:
                     if not isinstance(exc, CancelledError):
                         self._exceptions.append(exc)
 
                     if not self.cancel_scope._parent_cancelled():
                         self.cancel_scope.cancel()
-                else:
-                    task_status_future.set_exception(exc)
             elif task_status_future is not None and not task_status_future.done():
                 task_status_future.set_exception(
                     RuntimeError("Child exited without calling task_status.started()")
