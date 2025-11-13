@@ -1999,28 +1999,6 @@ class AsyncIOTaskInfo(TaskInfo):
         super().__init__(id(task), parent_id, task.get_name(), task.get_coro())
         self._task = weakref.ref(task)
 
-    def has_pending_cancellation(self) -> bool:
-        if not (task := self._task()):
-            # If the task isn't around anymore, it won't have a pending cancellation
-            return False
-
-        if sys.version_info >= (3, 11):
-            if task.cancelling():
-                return True
-        elif (
-            isinstance(task._fut_waiter, asyncio.Future)
-            and task._fut_waiter.cancelled()
-        ):
-            return True
-
-        if task_state := _task_states.get(task):
-            if cancel_scope := task_state.cancel_scope:
-                return cancel_scope.cancel_called or (
-                    not cancel_scope.shield and cancel_scope._parent_cancelled()
-                )
-
-        return False
-
 
 class TestRunner(abc.TestRunner):
     _send_stream: MemoryObjectSendStream[tuple[Awaitable[Any], asyncio.Future[Any]]]
