@@ -1197,18 +1197,6 @@ class SocketStream(abc.SocketStream):
         except OSError:
             pass
 
-    async def aclose(self) -> None:
-        if not self._transport.is_closing():
-            self._closed = True
-            try:
-                self._transport.write_eof()
-            except OSError:
-                pass
-
-            self._transport.close()
-            await sleep(0)
-            self._transport.abort()
-
 
 class _RawSocketMixin:
     _receive_future: asyncio.Future | None = None
