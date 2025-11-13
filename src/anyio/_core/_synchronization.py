@@ -409,9 +409,10 @@ class Semaphore:
         raise NotImplementedError
 
     @property
-    def max_value(self) -> int | None:
+    @property
+    def max_value(self) -> (int | None):
         """The maximum value of the semaphore."""
-        raise NotImplementedError
+        return self._max_value
 
     def statistics(self) -> SemaphoreStatistics:
         """
