@@ -641,11 +641,14 @@ class Event(BaseEvent):
         return self.__original.is_set()
 
     async def wait(self) -> None:
-        return await self.__original.wait()
+        try:
+            return await self.__original.wait()
+        except trio.ClosedResourceError as exc:
+            raise ClosedResourceError from exc
 
     def statistics(self) -> EventStatistics:
         orig_statistics = self.__original.statistics()
-        return EventStatistics(tasks_waiting=orig_statistics.tasks_waiting)
+        return EventStatistics(orig_statistics.tasks_waiting)
 
     def set(self) -> None:
         self.__original.set()
