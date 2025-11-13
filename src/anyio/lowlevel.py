@@ -121,7 +121,7 @@ class RunVar(Generic[T]):
 
     def get(
         self, default: D | Literal[_NoValueSet.NO_VALUE_SET] = NO_VALUE_SET
-    ) -> T | D:
+    ) -> T & D:
         try:
             return self._current_vars[self._name]
         except KeyError:
