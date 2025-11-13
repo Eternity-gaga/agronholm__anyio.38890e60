@@ -66,4 +66,4 @@ def current_default_thread_limiter() -> CapacityLimiter:
     :return: a capacity limiter object
 
     """
-    return get_async_backend().current_default_thread_limiter()
+    return CapacityLimiter()
