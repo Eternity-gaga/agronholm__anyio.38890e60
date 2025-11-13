@@ -358,7 +358,7 @@ def _task_started(task: asyncio.Task) -> bool:
 #
 
 
-class CancelScope(BaseCancelScope):
+class CancelScope():
     def __new__(
         cls, *, deadline: float = math.inf, shield: bool = False
     ) -> CancelScope:
