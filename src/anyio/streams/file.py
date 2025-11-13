@@ -27,29 +27,33 @@ class FileStreamAttribute(TypedAttributeSet):
 
 
 class _BaseFileStream:
+
     def __init__(self, file: BinaryIO):
+        """Initialize the base file stream with a binary file object."""
         self._file = file
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         await to_thread.run_sync(self._file.close)
 
     @property
-    def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
-        attributes: dict[Any, Callable[[], Any]] = {
+    def extra_attributes(self) ->Mapping[Any, Callable[[], Any]]:
+        """Return a mapping of extra attributes available for this file stream."""
+        def get_path() -> Path:
+            if not hasattr(self._file, 'name'):
+                raise AttributeError("File has no path")
+            return Path(self._file.name)
+
+        def get_fileno() -> int:
+            try:
+                return self._file.fileno()
+            except (AttributeError, UnsupportedOperation):
+                raise AttributeError("File has no file descriptor")
+
+        return {
             FileStreamAttribute.file: lambda: self._file,
+            FileStreamAttribute.path: get_path,
+            FileStreamAttribute.fileno: get_fileno
         }
-
-        if hasattr(self._file, "name"):
-            attributes[FileStreamAttribute.path] = lambda: Path(self._file.name)
-
-        try:
-            self._file.fileno()
-        except UnsupportedOperation:
-            pass
-        else:
-            attributes[FileStreamAttribute.fileno] = lambda: self._file.fileno()
-
-        return attributes
 
 
 class FileReadStream(_BaseFileStream, ByteReceiveStream):
