@@ -145,8 +145,10 @@ class CancelScope(BaseCancelScope):
         return self.__original.cancel_called
 
     @property
-    def cancelled_caught(self) -> bool:
-        return self.__original.cancelled_caught
+    @property
+        def cancelled_caught(self) ->bool:
+            """Return whether a cancellation was caught by this scope."""
+            return self.__original.cancelled_caught
 
     @property
     def shield(self) -> bool:
