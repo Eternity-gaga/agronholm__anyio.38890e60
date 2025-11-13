@@ -66,25 +66,24 @@ class StapledObjectStream(Generic[T_Item], ObjectStream[T_Item]):
     :param ObjectSendStream send_stream: the sending object stream
     :param ObjectReceiveStream receive_stream: the receiving object stream
     """
-
     send_stream: ObjectSendStream[T_Item]
     receive_stream: ObjectReceiveStream[T_Item]
 
-    async def receive(self) -> T_Item:
+    async def receive(self) ->T_Item:
         return await self.receive_stream.receive()
 
-    async def send(self, item: T_Item) -> None:
+    async def send(self, item: T_Item) ->None:
         await self.send_stream.send(item)
 
-    async def send_eof(self) -> None:
+    async def send_eof(self) ->None:
         await self.send_stream.aclose()
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         await self.send_stream.aclose()
         await self.receive_stream.aclose()
 
     @property
-    def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
+    def extra_attributes(self) ->Mapping[Any, Callable[[], Any]]:
         return {
             **self.send_stream.extra_attributes,
             **self.receive_stream.extra_attributes,
