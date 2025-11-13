@@ -714,8 +714,6 @@ class TaskGroup(abc.TaskGroup):
             try:
                 exc = _task.exception()
             except CancelledError as e:
-                while isinstance(e.__context__, CancelledError):
-                    e = e.__context__
 
                 exc = e
 
