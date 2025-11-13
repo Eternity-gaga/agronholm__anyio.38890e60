@@ -669,7 +669,7 @@ class Lock(BaseLock):
         try:
             self.__original.acquire_nowait()
         except trio.WouldBlock:
-            await self.__original._lot.park()
+            self.__original._lot.park()
 
     def acquire_nowait(self) -> None:
         try:
