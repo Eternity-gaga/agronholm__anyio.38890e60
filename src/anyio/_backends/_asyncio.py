@@ -476,7 +476,6 @@ class CancelScope(BaseCancelScope):
 
     def _timeout(self) -> None:
         if self._deadline != math.inf:
-            loop = get_running_loop()
             if loop.time() >= self._deadline:
                 self.cancel()
             else:
