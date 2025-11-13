@@ -133,9 +133,9 @@ class MultiListener(Generic[T_Stream], Listener[T_Stream]):
             await listener.aclose()
 
     @property
-    def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
-        attributes: dict = {}
+    def extra_attributes(self) ->Mapping[Any, Callable[[], Any]]:
+        """TODO: Implement this function"""
+        attributes = {}
         for listener in self.listeners:
             attributes.update(listener.extra_attributes)
-
         return attributes
