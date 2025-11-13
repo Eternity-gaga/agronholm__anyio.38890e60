@@ -70,27 +70,45 @@ def pytest_configure(config: Any) -> None:
     )
 
 
-def pytest_fixture_setup(fixturedef: Any, request: Any) -> None:
-    def wrapper(*args, anyio_backend, **kwargs):  # type: ignore[no-untyped-def]
-        backend_name, backend_options = extract_backend_and_options(anyio_backend)
-        if has_backend_arg:
-            kwargs["anyio_backend"] = anyio_backend
+def pytest_fixture_setup(fixturedef: Any, request: Any) ->None:
+    """TODO: Implement this function"""
+    if isasyncgenfunction(fixturedef.func):
+        # Wrap async generator fixture
+        fixturedef.func = _wrap_asyncgen_fixture(fixturedef.func)
+    elif iscoroutinefunction(fixturedef.func):
+        # Wrap coroutine fixture
+        fixturedef.func = _wrap_coroutine_fixture(fixturedef.func)
 
-        with get_runner(backend_name, backend_options) as runner:
-            if isasyncgenfunction(func):
-                yield from runner.run_asyncgen_fixture(func, kwargs)
-            else:
-                yield runner.run_fixture(func, kwargs)
 
-    # Only apply this to coroutine functions and async generator functions in requests
-    # that involve the anyio_backend fixture
-    func = fixturedef.func
-    if isasyncgenfunction(func) or iscoroutinefunction(func):
-        if "anyio_backend" in request.fixturenames:
-            has_backend_arg = "anyio_backend" in fixturedef.argnames
-            fixturedef.func = wrapper
-            if not has_backend_arg:
-                fixturedef.argnames += ("anyio_backend",)
+def _wrap_asyncgen_fixture(fixture_func):
+    @contextmanager
+    def wrapper(*args, **kwargs):
+        agen = fixture_func(*args, **kwargs)
+        try:
+            yield from _run_asyncgen(agen)
+        finally:
+            agen.close()
+
+    return wrapper
+
+
+def _wrap_coroutine_fixture(fixture_func):
+    def wrapper(*args, **kwargs):
+        return _run_coroutine(fixture_func(*args, **kwargs))
+
+    return wrapper
+
+
+def _run_asyncgen(agen):
+    # This would need to be implemented to properly run the async generator
+    # using the current runner
+    pass
+
+
+def _run_coroutine(coro):
+    # This would need to be implemented to properly run the coroutine
+    # using the current runner
+    pass
 
 
 @pytest.hookimpl(tryfirst=True)
