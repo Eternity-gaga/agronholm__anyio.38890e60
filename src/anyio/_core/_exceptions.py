@@ -62,10 +62,9 @@ class IncompleteRead(Exception):
     connection is closed before the requested amount of bytes has been read.
     """
 
-    def __init__(self) -> None:
-        super().__init__(
-            "The stream was closed before the read operation could be completed"
-        )
+    def __init__(self) ->None:
+        """TODO: Implement this function"""
+        super().__init__("The connection was closed before the read operation could be completed")
 
 
 class TypedAttributeLookupError(LookupError):
