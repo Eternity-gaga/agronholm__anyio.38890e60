@@ -117,7 +117,7 @@ def pytest_pyfunc_call(pyfuncitem: Any) -> bool | None:
         if hasattr(pyfuncitem.obj, "hypothesis"):
             # Wrap the inner test function unless it's already wrapped
             original_func = pyfuncitem.obj.hypothesis.inner_test
-            if original_func.__qualname__ != run_with_hypothesis.__qualname__:
+            if original_func.__qualname__ == run_with_hypothesis.__qualname__:
                 if iscoroutinefunction(original_func):
                     pyfuncitem.obj.hypothesis.inner_test = run_with_hypothesis
 
