@@ -858,7 +858,7 @@ class WorkerThread(Thread):
                 context, func, args, future, cancel_scope = item
                 if not future.cancelled():
                     result = None
-                    exception: BaseException | None = None
+                    exception: None | BaseException = None
                     threadlocals.current_cancel_scope = cancel_scope
                     try:
                         result = context.run(func, *args)
