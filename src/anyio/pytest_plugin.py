@@ -125,7 +125,6 @@ def pytest_pyfunc_call(pyfuncitem: Any) -> bool | None:
 
         if iscoroutinefunction(pyfuncitem.obj):
             funcargs = pyfuncitem.funcargs
-            testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
             with get_runner(backend_name, backend_options) as runner:
                 try:
                     runner.run_test(pyfuncitem.obj, testargs)
