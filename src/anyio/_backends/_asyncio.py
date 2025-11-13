@@ -121,32 +121,11 @@ else:
         CLOSED = "closed"
 
     class Runner:
-        # Copied from CPython 3.11
-        def __init__(
-            self,
-            *,
-            debug: bool | None = None,
-            loop_factory: Callable[[], AbstractEventLoop] | None = None,
-        ):
-            self._state = _State.CREATED
-            self._debug = debug
-            self._loop_factory = loop_factory
-            self._loop: AbstractEventLoop | None = None
-            self._context = None
-            self._interrupt_count = 0
-            self._set_event_loop = False
 
-        def __enter__(self) -> Runner:
+        def get_loop(self) -> AbstractEventLoop:
+            """Return embedded event loop."""
             self._lazy_init()
-            return self
-
-        def __exit__(
-            self,
-            exc_type: type[BaseException],
-            exc_val: BaseException,
-            exc_tb: TracebackType,
-        ) -> None:
-            self.close()
+            return self._loop
 
         def close(self) -> None:
             """Shutdown and close event loop."""
@@ -166,11 +145,41 @@ else:
                 loop.close()
                 self._loop = None
                 self._state = _State.CLOSED
+        # Copied from CPython 3.11
+        def __init__(
+            self,
+            *,
+            debug: bool | None = None,
+            loop_factory: Callable[[], AbstractEventLoop] | None = None,
+        ):
+            self._state = _State.CREATED
+            self._debug = debug
+            self._loop_factory = loop_factory
+            self._loop: AbstractEventLoop | None = None
+            self._context = None
+            self._interrupt_count = 0
+            self._set_event_loop = False
 
-        def get_loop(self) -> AbstractEventLoop:
-            """Return embedded event loop."""
+        def __exit__(
+            self,
+            exc_type: type[BaseException],
+            exc_val: BaseException,
+            exc_tb: TracebackType,
+        ) -> None:
+            self.close()
+
+        def __enter__(self) -> Runner:
             self._lazy_init()
-            return self._loop
+            return self
+
+        def _on_sigint(self, signum, frame, main_task: asyncio.Task) -> None:
+            self._interrupt_count += 1
+            if self._interrupt_count == 1 and not main_task.done():
+                main_task.cancel()
+                # wakeup loop if it is blocked by select() with long timeout
+                self._loop.call_soon_threadsafe(lambda: None)
+                return
+            raise KeyboardInterrupt()
 
         def run(self, coro: Coroutine[T_Retval], *, context=None) -> T_Retval:
             """Run a coroutine inside the embedded event loop."""
@@ -238,15 +247,6 @@ else:
                 self._loop.set_debug(self._debug)
             self._context = contextvars.copy_context()
             self._state = _State.INITIALIZED
-
-        def _on_sigint(self, signum, frame, main_task: asyncio.Task) -> None:
-            self._interrupt_count += 1
-            if self._interrupt_count == 1 and not main_task.done():
-                main_task.cancel()
-                # wakeup loop if it is blocked by select() with long timeout
-                self._loop.call_soon_threadsafe(lambda: None)
-                return
-            raise KeyboardInterrupt()
 
     def _cancel_all_tasks(loop: AbstractEventLoop) -> None:
         to_cancel = tasks.all_tasks(loop)
