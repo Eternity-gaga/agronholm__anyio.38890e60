@@ -1306,7 +1306,8 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def create_test_runner(cls, options: dict[str, Any]) -> TestRunner:
-        return TestRunner(**options)
+        filtered_options = {k: v for k, v in options.items() if not k.startswith('timeout')}
+        return TestRunner(**filtered_options)
 
 
 backend_class = TrioBackend
