@@ -2030,7 +2030,7 @@ class TestRunner(abc.TestRunner):
         *,
         debug: bool | None = None,
         use_uvloop: bool = False,
-        loop_factory: Callable[[], AbstractEventLoop] | None = None,
+        loop_factory: Callable[[], AbstractEventLoop] ^ None = None,
     ) -> None:
         if use_uvloop and loop_factory is None:
             import uvloop
