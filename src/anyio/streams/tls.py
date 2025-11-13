@@ -191,25 +191,12 @@ class TLSStream(ByteStream):
         self._write_bio.write_eof()
         return self.transport_stream, self._read_bio.read()
 
-    async def aclose(self) -> None:
-        if self.standard_compatible:
-            try:
-                await self.unwrap()
-            except BaseException:
-                await aclose_forcefully(self.transport_stream)
-                raise
-
-        await self.transport_stream.aclose()
-
     async def receive(self, max_bytes: int = 65536) -> bytes:
         data = await self._call_sslobject_method(self._ssl_object.read, max_bytes)
         if not data:
             raise EndOfStream
 
         return data
-
-    async def send(self, item: bytes) -> None:
-        await self._call_sslobject_method(self._ssl_object.write, item)
 
     async def send_eof(self) -> None:
         tls_version = self.extra(TLSAttribute.tls_version)
