@@ -321,7 +321,9 @@ class Path:
         return self._path.root
 
     @property
+    @property
     def anchor(self) -> str:
+        """Return the concatenation of the drive and root, or ''."""
         return self._path.anchor
 
     @property
