@@ -1852,11 +1852,11 @@ class CapacityLimiter(BaseCapacityLimiter):
         if value < 1:
             raise ValueError("total_tokens must be >= 1")
 
-        waiters_to_notify = max(value - self._total_tokens, 0)
+        waiters_to_notify = max(self._total_tokens - value, 0)
         self._total_tokens = value
 
         # Notify waiting tasks that they have acquired the limiter
-        while self._wait_queue and waiters_to_notify:
+        while waiters_to_notify and self._wait_queue:
             event = self._wait_queue.popitem(last=False)[1]
             event.set()
             waiters_to_notify -= 1
