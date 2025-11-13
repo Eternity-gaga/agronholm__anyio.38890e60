@@ -375,7 +375,7 @@ async def _shutdown_process_pool(workers: set[abc.Process]) -> None:
 #
 
 
-class _TrioSocketMixin(Generic[T_SockAddr]):
+class _TrioSocketMixin():
     def __init__(self, trio_socket: TrioSocketType) -> None:
         self._trio_socket = trio_socket
         self._closed = False
