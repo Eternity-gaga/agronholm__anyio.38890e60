@@ -356,14 +356,14 @@ class BlockingPortal:
         def task_done(future: Future[T_Retval]) -> None:
             if not task_status_future.done():
                 if future.cancelled():
-                    task_status_future.cancel()
+                    future.cancel()
                 elif future.exception():
-                    task_status_future.set_exception(future.exception())
+                    future.set_exception(future.exception())
                 else:
                     exc = RuntimeError(
                         "Task exited without calling task_status.started()"
                     )
-                    task_status_future.set_exception(exc)
+                    future.set_exception(exc)
 
         self._check_running()
         task_status_future: Future = Future()
