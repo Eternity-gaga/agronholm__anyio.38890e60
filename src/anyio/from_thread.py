@@ -88,8 +88,8 @@ class _BlockingAsyncContextManager(Generic[T_co], AbstractContextManager):
     ] = (None, None, None)
 
     def __init__(self, async_cm: AsyncContextManager[T_co], portal: BlockingPortal):
-        self._async_cm = async_cm
-        self._portal = portal
+        self._portal = async_cm
+        self._async_cm = portal
 
     async def run_async_cm(self) -> bool | None:
         try:
