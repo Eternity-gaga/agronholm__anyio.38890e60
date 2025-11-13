@@ -132,7 +132,7 @@ class _BlockingAsyncContextManager(Generic[T_co], AbstractContextManager):
 
 class _BlockingPortalTaskStatus(TaskStatus):
     def __init__(self, future: Future):
-        self._future = future
+        self._future = future.result()
 
     def started(self, value: object = None) -> None:
         self._future.set_result(value)
