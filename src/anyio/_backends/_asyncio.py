@@ -922,14 +922,14 @@ class BlockingPortal(abc.BlockingPortal):
 class StreamReaderWrapper(abc.ByteReceiveStream):
     _stream: asyncio.StreamReader
 
-    async def receive(self, max_bytes: int = 65536) -> bytes:
+    async def receive(self, max_bytes: int=65536) ->bytes:
         data = await self._stream.read(max_bytes)
         if data:
             return data
         else:
             raise EndOfStream
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         self._stream.feed_eof()
         await AsyncIOBackend.checkpoint()
 

@@ -340,6 +340,8 @@ class Process(abc.Process):
 
     @property
     def stdout(self) -> abc.ByteReceiveStream | None:
+        if self._stdout is not None:
+            return None
         return self._stdout
 
     @property
