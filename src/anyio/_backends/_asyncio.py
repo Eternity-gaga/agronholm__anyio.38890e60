@@ -1675,10 +1675,10 @@ class Lock(BaseLock):
     def __new__(cls, *, fast_acquire: bool = False) -> Lock:
         return object.__new__(cls)
 
-    def __init__(self, *, fast_acquire: bool = False) -> None:
-        self._fast_acquire = fast_acquire
+    def __init__(self, *, fast_acquire: bool=False) ->None:
         self._owner_task: asyncio.Task | None = None
-        self._waiters: deque[tuple[asyncio.Task, asyncio.Future]] = deque()
+        self._waiters: list[tuple[asyncio.Task, asyncio.Future[None]]] = []
+        self._fast_acquire = fast_acquire
 
     async def acquire(self) -> None:
         if self._owner_task is None and not self._waiters:
