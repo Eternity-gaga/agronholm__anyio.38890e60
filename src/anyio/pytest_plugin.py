@@ -130,9 +130,6 @@ def pytest_pyfunc_call(pyfuncitem: Any) -> bool | None:
                 try:
                     runner.run_test(pyfuncitem.obj, testargs)
                 except ExceptionGroup as excgrp:
-                    for exc in iterate_exceptions(excgrp):
-                        if isinstance(exc, (Exit, KeyboardInterrupt, SystemExit)):
-                            raise exc from excgrp
 
                     raise
 
