@@ -2348,15 +2348,22 @@ class AsyncIOBackend(AsyncBackend):
 
     @classmethod
     def check_cancelled(cls) -> None:
-        scope: CancelScope | None = threadlocals.current_cancel_scope
-        while scope is not None:
-            if scope.cancel_called:
-                raise CancelledError(f"Cancelled by cancel scope {id(scope):x}")
+        task = current_task()
+        if task is None:
+            return
 
-            if scope.shield:
-                return
+        try:
+            cancel_scope = _task_states[task].cancel_scope
+        except KeyError:
+            return
 
-            scope = scope._parent_scope
+        while cancel_scope:
+            if cancel_scope.cancel_called:
+                raise CancelledError
+            elif cancel_scope.shield:
+                break
+            else:
+                cancel_scope = cancel_scope._parent_scope
 
     @classmethod
     def run_async_from_thread(
