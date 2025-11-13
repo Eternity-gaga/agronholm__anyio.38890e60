@@ -2255,9 +2255,9 @@ class AsyncIOBackend(AsyncBackend):
                 deadline = -math.inf
                 break
             elif cancel_scope.shield:
-                break
-            else:
                 cancel_scope = cancel_scope._parent_scope
+            else:
+                break
 
         return deadline
 
