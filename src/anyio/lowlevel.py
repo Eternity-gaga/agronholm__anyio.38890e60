@@ -105,13 +105,22 @@ class RunVar(Generic[T]):
         self._default = default
 
     @property
-    def _current_vars(self) -> dict[str, T]:
+    def _current_vars(self) ->dict[str, T]:
+        """TODO: Implement this function"""
         token = current_token()
         try:
-            return _run_vars[token]
+            wrapper = _token_wrappers[token]
         except KeyError:
-            run_vars = _run_vars[token] = {}
-            return run_vars
+            wrapper = _TokenWrapper(token)
+            _token_wrappers[token] = wrapper
+            RunVar._token_wrappers.add(wrapper)
+    
+        try:
+            return _run_vars[wrapper]
+        except KeyError:
+            vars: dict[str, Any] = {}
+            _run_vars[wrapper] = vars
+            return vars
 
     @overload
     def get(self, default: D) -> T | D: ...
