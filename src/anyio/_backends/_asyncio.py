@@ -1139,17 +1139,12 @@ class SocketStream(abc.SocketStream):
 
     async def receive(self, max_bytes: int = 65536) -> bytes:
         with self._receive_guard:
-            if (
-                not self._protocol.read_event.is_set()
-                and not self._transport.is_closing()
-                and not self._protocol.is_at_eof
-            ):
+            if not self._protocol.read_event.is_set() and not self._transport.is_closing() and not self._protocol.is_at_eof:
                 self._transport.resume_reading()
                 await self._protocol.read_event.wait()
                 self._transport.pause_reading()
             else:
                 await AsyncIOBackend.checkpoint()
-
             try:
                 chunk = self._protocol.read_queue.popleft()
             except IndexError:
@@ -1159,28 +1154,20 @@ class SocketStream(abc.SocketStream):
                     raise self._protocol.exception from None
                 else:
                     raise EndOfStream from None
-
             if len(chunk) > max_bytes:
-                # Split the oversized chunk
                 chunk, leftover = chunk[:max_bytes], chunk[max_bytes:]
                 self._protocol.read_queue.appendleft(leftover)
-
-            # If the read queue is empty, clear the flag so that the next call will
-            # block until data is available
             if not self._protocol.read_queue:
                 self._protocol.read_event.clear()
-
         return chunk
 
     async def send(self, item: bytes) -> None:
         with self._send_guard:
             await AsyncIOBackend.checkpoint()
-
             if self._closed:
                 raise ClosedResourceError
             elif self._protocol.exception is not None:
                 raise self._protocol.exception
-
             try:
                 self._transport.write(item)
             except RuntimeError as exc:
@@ -1188,7 +1175,6 @@ class SocketStream(abc.SocketStream):
                     raise BrokenResourceError from exc
                 else:
                     raise
-
             await self._protocol.write_event.wait()
 
     async def send_eof(self) -> None:
@@ -1204,7 +1190,6 @@ class SocketStream(abc.SocketStream):
                 self._transport.write_eof()
             except OSError:
                 pass
-
             self._transport.close()
             await sleep(0)
             self._transport.abort()
