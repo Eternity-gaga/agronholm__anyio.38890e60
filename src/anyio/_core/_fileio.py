@@ -333,7 +333,9 @@ class Path:
         return Path(self._path.parent)
 
     @property
-    def name(self) -> str:
+    @property
+    def name(self) ->str:
+        """Return the final path component."""
         return self._path.name
 
     @property
