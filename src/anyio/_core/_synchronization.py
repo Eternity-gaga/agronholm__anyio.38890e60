@@ -602,7 +602,8 @@ class CapacityLimiterAdapter(CapacityLimiter):
         return object.__new__(cls)
 
     def __init__(self, total_tokens: float) -> None:
-        self.total_tokens = total_tokens
+        """Initialize the capacity limiter adapter with the given total tokens."""
+        self._total_tokens = total_tokens
 
     @property
     def _limiter(self) -> CapacityLimiter:
