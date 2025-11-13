@@ -1006,9 +1006,9 @@ class TrioBackend(AsyncBackend):
         await trio.sleep(delay)
 
     @classmethod
-    def create_cancel_scope(
-        cls, *, deadline: float = math.inf, shield: bool = False
-    ) -> abc.CancelScope:
+    def create_cancel_scope(cls, *, deadline: float=math.inf, shield: bool=False
+        ) ->abc.CancelScope:
+        """Create a new cancel scope with the given deadline and shield parameters."""
         return CancelScope(deadline=deadline, shield=shield)
 
     @classmethod
