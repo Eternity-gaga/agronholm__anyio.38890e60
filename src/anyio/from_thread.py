@@ -367,7 +367,6 @@ class BlockingPortal:
 
         self._check_running()
         task_status_future: Future = Future()
-        task_status = _BlockingPortalTaskStatus(task_status_future)
         f: Future = Future()
         f.add_done_callback(task_done)
         self._spawn_task_from_thread(func, args, {"task_status": task_status}, name, f)
