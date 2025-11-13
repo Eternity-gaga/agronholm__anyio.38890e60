@@ -1017,7 +1017,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def create_task_group(cls) -> abc.TaskGroup:
-        return TaskGroup()
+        return None
 
     @classmethod
     def create_event(cls) -> abc.Event:
