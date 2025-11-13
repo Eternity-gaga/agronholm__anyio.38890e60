@@ -1823,12 +1823,14 @@ class CapacityLimiter(BaseCapacityLimiter):
     _total_tokens: float = 0
 
     def __new__(cls, total_tokens: float) -> CapacityLimiter:
-        return object.__new__(cls)
+        if total_tokens <= 0:
+            raise ValueError("total_tokens must be > 0")
+        return super().__new__(cls)
 
     def __init__(self, total_tokens: float):
-        self._borrowers: set[Any] = set()
-        self._wait_queue: OrderedDict[Any, asyncio.Event] = OrderedDict()
-        self.total_tokens = total_tokens
+        self._total_tokens = total_tokens
+        self._borrowers: set[object] = set()
+        self._wait_queue: OrderedDict[object, asyncio.Event] = OrderedDict()
 
     async def __aenter__(self) -> None:
         await self.acquire()
@@ -1847,19 +1849,12 @@ class CapacityLimiter(BaseCapacityLimiter):
 
     @total_tokens.setter
     def total_tokens(self, value: float) -> None:
-        if not isinstance(value, int) and not math.isinf(value):
-            raise TypeError("total_tokens must be an int or math.inf")
-        if value < 1:
-            raise ValueError("total_tokens must be >= 1")
-
-        waiters_to_notify = max(value - self._total_tokens, 0)
+        if value <= 0:
+            raise ValueError("total_tokens must be > 0")
+        old_value = self._total_tokens
         self._total_tokens = value
-
-        # Notify waiting tasks that they have acquired the limiter
-        while self._wait_queue and waiters_to_notify:
-            event = self._wait_queue.popitem(last=False)[1]
-            event.set()
-            waiters_to_notify -= 1
+        if value > old_value:
+            self._process_wait_queue()
 
     @property
     def borrowed_tokens(self) -> int:
@@ -1874,12 +1869,9 @@ class CapacityLimiter(BaseCapacityLimiter):
 
     def acquire_on_behalf_of_nowait(self, borrower: object) -> None:
         if borrower in self._borrowers:
-            raise RuntimeError(
-                "this borrower is already holding one of this CapacityLimiter's "
-                "tokens"
-            )
+            raise RuntimeError(f"{borrower!r} is already borrowing a token")
 
-        if self._wait_queue or len(self._borrowers) >= self._total_tokens:
+        if self.available_tokens <= 0:
             raise WouldBlock
 
         self._borrowers.add(borrower)
@@ -1899,7 +1891,6 @@ class CapacityLimiter(BaseCapacityLimiter):
             except BaseException:
                 self._wait_queue.pop(borrower, None)
                 raise
-
             self._borrowers.add(borrower)
         else:
             try:
@@ -1915,21 +1906,26 @@ class CapacityLimiter(BaseCapacityLimiter):
         try:
             self._borrowers.remove(borrower)
         except KeyError:
-            raise RuntimeError(
-                "this borrower isn't holding any of this CapacityLimiter's tokens"
-            ) from None
+            raise RuntimeError(f"{borrower!r} is not borrowing a token") from None
 
-        # Notify the next task in line if this limiter has free capacity now
-        if self._wait_queue and len(self._borrowers) < self._total_tokens:
-            event = self._wait_queue.popitem(last=False)[1]
+        self._process_wait_queue()
+
+    def _process_wait_queue(self) -> None:
+        while self._wait_queue and self.available_tokens > 0:
+            borrower, event = self._wait_queue.popitem(last=False)
             event.set()
 
     def statistics(self) -> CapacityLimiterStatistics:
+        borrowers = [AsyncIOTaskInfo(t) if isinstance(t, asyncio.Task) else t
+                    for t in self._borrowers]
+        waiters = [AsyncIOTaskInfo(t) if isinstance(t, asyncio.Task) else t
+                  for t in self._wait_queue]
         return CapacityLimiterStatistics(
             self.borrowed_tokens,
             self.total_tokens,
-            tuple(self._borrowers),
-            len(self._wait_queue),
+            borrowers,
+            len(waiters),
+            waiters
         )
 
 
