@@ -307,10 +307,9 @@ class Condition:
     def notify_all(self) -> None:
         """Notify all the listeners."""
         self._check_acquired()
-        for event in self._waiters:
+        while self._waiters:
+            event = self._waiters.popleft()
             event.set()
-
-        self._waiters.clear()
 
     async def wait(self) -> None:
         """Wait for a notification."""
