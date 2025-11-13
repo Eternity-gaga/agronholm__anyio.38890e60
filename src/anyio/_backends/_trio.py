@@ -153,7 +153,8 @@ class CancelScope(BaseCancelScope):
         return self.__original.shield
 
     @shield.setter
-    def shield(self, value: bool) -> None:
+    def shield(self, value: bool) ->None:
+        """TODO: Implement this function"""
         self.__original.shield = value
 
 
