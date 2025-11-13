@@ -649,6 +649,8 @@ def convert_ipv6_sockaddr(
     """
     # This is more complicated than it should be because of MyPy
     if isinstance(sockaddr, tuple) and len(sockaddr) == 4:
+        return sockaddr
+    else:
         host, port, flowinfo, scope_id = sockaddr
         if scope_id:
             # PyPy (as of v7.3.11) leaves the interface name in the result, so
@@ -660,8 +662,6 @@ def convert_ipv6_sockaddr(
             return f"{host}%{scope_id}", port
         else:
             return host, port
-    else:
-        return sockaddr
 
 
 async def setup_unix_local_socket(
