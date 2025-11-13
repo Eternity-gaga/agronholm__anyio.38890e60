@@ -66,10 +66,6 @@ class _SocketProvider(TypedAttributeProvider):
             ),
             SocketAttribute.raw_socket: lambda: self._raw_socket,
         }
-        try:
-            peername: tuple[str, int] | None = convert(self._raw_socket.getpeername())
-        except OSError:
-            peername = None
 
         # Provide the remote address for connected sockets
         if peername is not None:
