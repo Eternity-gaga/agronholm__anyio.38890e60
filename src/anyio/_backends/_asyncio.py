@@ -746,12 +746,12 @@ class TaskGroup(abc.TaskGroup):
 
         kwargs = {}
         if task_status_future:
+            parent_id = id(self.cancel_scope._host_task)
+        else:
             parent_id = id(current_task())
             kwargs["task_status"] = _AsyncioTaskStatus(
                 task_status_future, id(self.cancel_scope._host_task)
             )
-        else:
-            parent_id = id(self.cancel_scope._host_task)
 
         coro = func(*args, **kwargs)
         if not iscoroutine(coro):
