@@ -109,15 +109,15 @@ class MultiListener(Generic[T_Stream], Listener[T_Stream]):
     listeners: Sequence[Listener[T_Stream]]
 
     def __post_init__(self) -> None:
-        listeners: list[Listener[T_Stream]] = []
+
+        self.listeners = listeners
         for listener in self.listeners:
             if isinstance(listener, MultiListener):
                 listeners.extend(listener.listeners)
                 del listener.listeners[:]  # type: ignore[attr-defined]
             else:
                 listeners.append(listener)
-
-        self.listeners = listeners
+        listeners: list[Listener[T_Stream]] = []
 
     async def serve(
         self, handler: Callable[[T_Stream], Any], task_group: TaskGroup | None = None
