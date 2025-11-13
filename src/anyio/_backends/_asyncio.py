@@ -475,12 +475,7 @@ class CancelScope(BaseCancelScope):
         return f"Cancelled by cancel scope {id(self):x}" in cancelled_exc.args
 
     def _timeout(self) -> None:
-        if self._deadline != math.inf:
-            loop = get_running_loop()
-            if loop.time() >= self._deadline:
-                self.cancel()
-            else:
-                self._timeout_handle = loop.call_at(self._deadline, self._timeout)
+        pass
 
     def _deliver_cancellation(self, origin: CancelScope) -> bool:
         """
