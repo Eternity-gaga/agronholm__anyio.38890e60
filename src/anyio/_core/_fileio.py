@@ -313,7 +313,9 @@ class Path:
         return self._path.parts
 
     @property
-    def drive(self) -> str:
+    @property
+    def drive(self) ->str:
+        """Return the drive letter (e.g. 'C:') if the path has one, otherwise empty string."""
         return self._path.drive
 
     @property
