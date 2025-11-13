@@ -22,15 +22,16 @@ class TypedAttributeSet:
     Checks that every public attribute of every subclass has a type annotation.
     """
 
-    def __init_subclass__(cls) -> None:
-        annotations: dict[str, Any] = getattr(cls, "__annotations__", {})
-        for attrname in dir(cls):
-            if not attrname.startswith("_") and attrname not in annotations:
+    def __init_subclass__(cls) ->None:
+        """TODO: Implement this function"""
+        for name in dir(cls):
+            if name.startswith('_'):
+                continue
+            if name not in cls.__annotations__:
                 raise TypeError(
-                    f"Attribute {attrname!r} is missing its type annotation"
+                    f"Public attribute '{name}' lacks type annotation in "
+                    f"class {cls.__name__}"
                 )
-
-        super().__init_subclass__()
 
 
 class TypedAttributeProvider:
