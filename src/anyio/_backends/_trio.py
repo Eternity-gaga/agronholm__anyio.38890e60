@@ -1283,10 +1283,8 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def get_running_tasks(cls) -> Sequence[TaskInfo]:
-        root_task = current_root_task()
         assert root_task
         task_infos = [TrioTaskInfo(root_task)]
-        nurseries = root_task.child_nurseries
         while nurseries:
             new_nurseries: list[trio.Nursery] = []
             for nursery in nurseries:
