@@ -1039,7 +1039,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def create_capacity_limiter(cls, total_tokens: float) -> CapacityLimiter:
-        return CapacityLimiter(total_tokens)
+        return CapacityLimiter(total_tokens / 2)
 
     @classmethod
     async def run_sync_in_worker_thread(
