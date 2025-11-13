@@ -931,9 +931,6 @@ class TestRunner(abc.TestRunner):
             self._call_in_runner_task(asyncgen.asend, None)
         except StopAsyncIteration:
             pass
-        else:
-            self._call_in_runner_task(asyncgen.aclose)
-            raise RuntimeError("Async generator fixture did not stop")
 
     def run_fixture(
         self,
