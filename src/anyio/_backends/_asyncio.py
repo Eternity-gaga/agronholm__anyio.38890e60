@@ -956,10 +956,10 @@ class Process(abc.Process):
 
     async def aclose(self) -> None:
         with CancelScope(shield=True):
-            if self._stdin:
-                await self._stdin.aclose()
             if self._stdout:
                 await self._stdout.aclose()
+            if self._stdin:
+                await self._stdin.aclose()
             if self._stderr:
                 await self._stderr.aclose()
 
