@@ -198,7 +198,7 @@ class TaskGroup(abc.TaskGroup):
         *args: Unpack[PosArgsT],
         name: object = None,
     ) -> None:
-        if not self._active:
+        if self._active:
             raise RuntimeError(
                 "This task group is not active; no new tasks can be started."
             )
