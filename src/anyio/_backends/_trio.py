@@ -238,8 +238,8 @@ class BlockingPortal(abc.BlockingPortal):
         future: Future[T_Retval],
     ) -> None:
         trio.from_thread.run_sync(
-            partial(self._task_group.start_soon, name=name),
             self._call_func,
+            partial(self._task_group.start_soon, name=name),
             func,
             args,
             kwargs,
