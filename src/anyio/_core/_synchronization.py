@@ -524,9 +524,12 @@ class CapacityLimiter:
         raise NotImplementedError
 
     @property
+    @property
     def available_tokens(self) -> float:
         """The number of tokens currently available to be borrowed"""
-        raise NotImplementedError
+        if self._internal_limiter is None:
+            return self._total_tokens
+        return self._internal_limiter.available_tokens
 
     def acquire_nowait(self) -> None:
         """
