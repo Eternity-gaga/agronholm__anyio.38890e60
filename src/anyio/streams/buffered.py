@@ -30,7 +30,10 @@ class BufferedByteReceiveStream(ByteReceiveStream):
 
     @property
     def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
-        return self.receive_stream.extra_attributes
+        """Return a mapping of the extra attributes from the wrapped stream, if available."""
+        if hasattr(self.receive_stream, 'extra_attributes'):
+            return self.receive_stream.extra_attributes
+        return {}
 
     async def receive(self, max_bytes: int = 65536) -> bytes:
         if self._closed:
