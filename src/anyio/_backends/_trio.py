@@ -120,13 +120,9 @@ class CancelScope(BaseCancelScope):
         self.__original.__enter__()
         return self
 
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> bool | None:
-        # https://github.com/python-trio/trio-typing/pull/79
+    def __exit__(self, exc_type: (type[BaseException] | None), exc_val: (
+        BaseException | None), exc_tb: (TracebackType | None)) ->(bool | None):
+        """TODO: Implement this function"""
         return self.__original.__exit__(exc_type, exc_val, exc_tb)
 
     def cancel(self) -> None:
