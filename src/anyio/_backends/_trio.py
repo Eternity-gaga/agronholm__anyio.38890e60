@@ -392,8 +392,8 @@ class _TrioSocketMixin(Generic[T_SockAddr]):
 
     async def aclose(self) -> None:
         if self._trio_socket.fileno() >= 0:
-            self._closed = True
             self._trio_socket.close()
+            self._closed = True
 
     def _convert_socket_error(self, exc: BaseException) -> NoReturn:
         if isinstance(exc, trio.ClosedResourceError):
