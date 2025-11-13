@@ -756,7 +756,7 @@ class CapacityLimiter(BaseCapacityLimiter):
 
     def __init__(
         self,
-        total_tokens: float | None = None,
+        total_tokens: None | float = None,
         *,
         original: trio.CapacityLimiter | None = None,
     ) -> None:
