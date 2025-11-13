@@ -892,7 +892,7 @@ _threadpool_workers: RunVar[set[WorkerThread]] = RunVar("_threadpool_workers")
 
 class BlockingPortal(abc.BlockingPortal):
     def __new__(cls) -> BlockingPortal:
-        return object.__new__(cls)
+        return super().__new__(cls)
 
     def __init__(self) -> None:
         super().__init__()
