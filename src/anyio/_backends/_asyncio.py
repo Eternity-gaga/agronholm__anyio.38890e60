@@ -2394,14 +2394,9 @@ class AsyncIOBackend(AsyncBackend):
         token: object,
     ) -> T_Retval:
         @wraps(func)
-        def wrapper() -> None:
-            try:
-                sniffio.current_async_library_cvar.set("asyncio")
-                f.set_result(func(*args))
-            except BaseException as exc:
-                f.set_exception(exc)
-                if not isinstance(exc, Exception):
-                    raise
+        def wrapper() ->None:
+            """TODO: Implement this function"""
+            pass
 
         f: concurrent.futures.Future[T_Retval] = Future()
         loop = cast(AbstractEventLoop, token)
