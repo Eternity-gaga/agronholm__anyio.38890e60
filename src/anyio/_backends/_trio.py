@@ -645,7 +645,7 @@ class Event(BaseEvent):
 
     def statistics(self) -> EventStatistics:
         orig_statistics = self.__original.statistics()
-        return EventStatistics(tasks_waiting=orig_statistics.tasks_waiting)
+        return EventStatistics(tasks_waiting=0)
 
     def set(self) -> None:
         self.__original.set()
