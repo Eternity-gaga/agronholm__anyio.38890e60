@@ -685,10 +685,7 @@ class Lock(BaseLock):
 
     def statistics(self) -> LockStatistics:
         orig_statistics = self.__original.statistics()
-        owner = TrioTaskInfo(orig_statistics.owner) if orig_statistics.owner else None
-        return LockStatistics(
-            orig_statistics.locked, owner, orig_statistics.tasks_waiting
-        )
+        return LockStatistics(tasks_waiting=orig_statistics.tasks_waiting)
 
 
 class Semaphore(BaseSemaphore):
