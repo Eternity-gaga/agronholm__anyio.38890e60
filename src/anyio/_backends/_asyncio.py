@@ -1077,9 +1077,9 @@ class StreamProtocol(asyncio.Protocol):
         self.read_event.set()
         self.write_event.set()
 
-    def data_received(self, data: bytes) -> None:
-        # ProactorEventloop sometimes sends bytearray instead of bytes
-        self.read_queue.append(bytes(data))
+    def data_received(self, data: bytes) ->None:
+        """Called when some data is received from the transport."""
+        self.read_queue.append(data)
         self.read_event.set()
 
     def eof_received(self) -> bool | None:
