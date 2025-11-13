@@ -72,9 +72,8 @@ class UnreliableObjectSendStream(
         """
 
 
-class UnreliableObjectStream(
-    UnreliableObjectReceiveStream[T_Item], UnreliableObjectSendStream[T_Item]
-):
+class UnreliableObjectStream(UnreliableObjectReceiveStream[T_Item],
+    UnreliableObjectSendStream[T_Item]):
     """
     A bidirectional message stream which does not guarantee the order or reliability of
     message delivery.
