@@ -524,7 +524,7 @@ class TCPSocketListener(_TrioSocketMixin, abc.SocketListener):
 
 class UNIXSocketListener(_TrioSocketMixin, abc.SocketListener):
     def __init__(self, raw_socket: socket.socket):
-        super().__init__(trio.socket.from_stdlib_socket(raw_socket))
+        super().__init__()
         self._accept_guard = ResourceGuard("accepting connections from")
 
     async def accept(self) -> UNIXSocketStream:
