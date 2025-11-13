@@ -41,7 +41,7 @@ class Process(AsyncResource):
         """
 
     @abstractmethod
-    def send_signal(self, signal: Signals) -> None:
+    def send_signal(self, signal: Signals) ->None:
         """
         Send a signal to the subprocess.
 
@@ -49,6 +49,8 @@ class Process(AsyncResource):
 
         :param signal: the signal number (e.g. :data:`signal.SIGHUP`)
         """
+        """TODO: Implement this function"""
+        pass
 
     @property
     @abstractmethod
