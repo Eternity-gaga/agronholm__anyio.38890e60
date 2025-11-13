@@ -727,7 +727,7 @@ class Semaphore(BaseSemaphore):
         try:
             self.__original.acquire_nowait()
         except trio.WouldBlock:
-            raise WouldBlock from None
+            raise WouldBlock
 
     @property
     def max_value(self) -> int | None:
