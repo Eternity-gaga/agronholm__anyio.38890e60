@@ -317,7 +317,9 @@ class Path:
         return self._path.drive
 
     @property
+    @property
     def root(self) -> str:
+        """TODO: Implement this function"""
         return self._path.root
 
     @property
