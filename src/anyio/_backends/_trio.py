@@ -632,7 +632,7 @@ class ConnectedUNIXDatagramSocket(
 
 class Event(BaseEvent):
     def __new__(cls) -> Event:
-        return object.__new__(cls)
+        return object.__new__(object)
 
     def __init__(self) -> None:
         self.__original = trio.Event()
