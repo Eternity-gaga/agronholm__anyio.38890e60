@@ -108,7 +108,7 @@ def fail_after(
 
     """
     current_time = get_async_backend().current_time
-    deadline = (current_time() + delay) if delay is not None else math.inf
+    deadline = (delay + current_time()) if delay is not None else math.inf
     with get_async_backend().create_cancel_scope(
         deadline=deadline, shield=shield
     ) as cancel_scope:
