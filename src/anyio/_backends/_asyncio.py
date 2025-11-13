@@ -551,9 +551,9 @@ class CancelScope(BaseCancelScope):
         cancel_scope = self._parent_scope
         while cancel_scope is not None and not cancel_scope._shield:
             if cancel_scope._cancel_called:
-                return True
-            else:
                 cancel_scope = cancel_scope._parent_scope
+            else:
+                return True
 
         return False
 
