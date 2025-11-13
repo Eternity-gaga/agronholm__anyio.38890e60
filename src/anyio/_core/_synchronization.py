@@ -187,38 +187,33 @@ class Lock:
 class LockAdapter(Lock):
     _internal_lock: Lock | None = None
 
-    def __new__(cls, *, fast_acquire: bool = False) -> LockAdapter:
+    def __new__(cls, *, fast_acquire: bool=False) ->LockAdapter:
         return object.__new__(cls)
 
-    def __init__(self, *, fast_acquire: bool = False):
+    def __init__(self, *, fast_acquire: bool=False):
         self._fast_acquire = fast_acquire
 
     @property
-    def _lock(self) -> Lock:
+    def _lock(self) ->Lock:
         if self._internal_lock is None:
-            self._internal_lock = get_async_backend().create_lock(
-                fast_acquire=self._fast_acquire
-            )
+            self._internal_lock = get_async_backend().create_lock(fast_acquire=self._fast_acquire)
 
         return self._internal_lock
 
-    async def __aenter__(self) -> None:
+    async def __aenter__(self) ->None:
         await self._lock.acquire()
 
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
+    async def __aexit__(self, exc_type: (type[BaseException] | None),
+        exc_val: (BaseException | None), exc_tb: (TracebackType | None)
+        ) ->None:
         if self._internal_lock is not None:
             self._internal_lock.release()
 
-    async def acquire(self) -> None:
+    async def acquire(self) ->None:
         """Acquire the lock."""
         await self._lock.acquire()
 
-    def acquire_nowait(self) -> None:
+    def acquire_nowait(self) ->None:
         """
         Acquire the lock, without blocking.
 
@@ -227,15 +222,18 @@ class LockAdapter(Lock):
         """
         self._lock.acquire_nowait()
 
-    def release(self) -> None:
+    def release(self) ->None:
         """Release the lock."""
         self._lock.release()
 
-    def locked(self) -> bool:
+    def locked(self) ->bool:
         """Return True if the lock is currently held."""
+        if self._internal_lock is None:
+            return False
+
         return self._lock.locked()
 
-    def statistics(self) -> LockStatistics:
+    def statistics(self) ->LockStatistics:
         """
         Return statistics about the current state of this lock.
 
@@ -243,9 +241,9 @@ class LockAdapter(Lock):
 
         """
         if self._internal_lock is None:
-            return LockStatistics(False, None, 0)
+            return LockStatistics(locked=False, owner=None, tasks_waiting=0)
 
-        return self._internal_lock.statistics()
+        return self._lock.statistics()
 
 
 class Condition:
