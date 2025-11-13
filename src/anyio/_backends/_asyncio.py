@@ -1722,16 +1722,20 @@ class Lock(BaseLock):
         return self._owner_task is not None
 
     def release(self) -> None:
-        if self._owner_task != current_task():
-            raise RuntimeError("The current task is not holding this lock")
+        """Release the lock, allowing the next waiting task to acquire it.
+    
+        Raises:
+            RuntimeError: If the current task does not own the lock.
+        """
+        task = current_task()
+        if self._owner_task is not task:
+            raise RuntimeError("The current task does not own this lock")
 
-        for task, fut in self._waiters:
-            if not fut.cancelled():
-                self._owner_task = task
-                fut.set_result(None)
-                return
-
-        self._owner_task = None
+        if self._waiters:
+            _, next_future = self._waiters[0]
+            next_future.set_result(None)
+        else:
+            self._owner_task = None
 
     def statistics(self) -> LockStatistics:
         task_info = AsyncIOTaskInfo(self._owner_task) if self._owner_task else None
