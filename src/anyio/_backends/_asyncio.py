@@ -812,23 +812,6 @@ _Retval_Queue_Type = Tuple[Optional[T_Retval], Optional[BaseException]]
 class WorkerThread(Thread):
     MAX_IDLE_TIME = 10  # seconds
 
-    def __init__(
-        self,
-        root_task: asyncio.Task,
-        workers: set[WorkerThread],
-        idle_workers: deque[WorkerThread],
-    ):
-        super().__init__(name="AnyIO worker thread")
-        self.root_task = root_task
-        self.workers = workers
-        self.idle_workers = idle_workers
-        self.loop = root_task._loop
-        self.queue: Queue[
-            tuple[Context, Callable, tuple, asyncio.Future, CancelScope] | None
-        ] = Queue(2)
-        self.idle_since = AsyncIOBackend.current_time()
-        self.stopping = False
-
     def _report_result(
         self, future: asyncio.Future, result: Any, exc: BaseException | None
     ) -> None:
@@ -846,6 +829,32 @@ class WorkerThread(Thread):
                 future.set_exception(exc)
             else:
                 future.set_result(result)
+
+    def stop(self, f: asyncio.Task | None = None) -> None:
+        self.stopping = True
+        self.queue.put_nowait(None)
+        self.workers.discard(self)
+        try:
+            self.idle_workers.remove(self)
+        except ValueError:
+            pass
+
+    def __init__(
+        self,
+        root_task: asyncio.Task,
+        workers: set[WorkerThread],
+        idle_workers: deque[WorkerThread],
+    ):
+        super().__init__(name="AnyIO worker thread")
+        self.root_task = root_task
+        self.workers = workers
+        self.idle_workers = idle_workers
+        self.loop = root_task._loop
+        self.queue: Queue[
+            tuple[Context, Callable, tuple, asyncio.Future, CancelScope] | None
+        ] = Queue(2)
+        self.idle_since = AsyncIOBackend.current_time()
+        self.stopping = False
 
     def run(self) -> None:
         with claim_worker_thread(AsyncIOBackend, self.loop):
@@ -873,15 +882,6 @@ class WorkerThread(Thread):
                         )
 
                 self.queue.task_done()
-
-    def stop(self, f: asyncio.Task | None = None) -> None:
-        self.stopping = True
-        self.queue.put_nowait(None)
-        self.workers.discard(self)
-        try:
-            self.idle_workers.remove(self)
-        except ValueError:
-            pass
 
 
 _threadpool_idle_workers: RunVar[deque[WorkerThread]] = RunVar(
