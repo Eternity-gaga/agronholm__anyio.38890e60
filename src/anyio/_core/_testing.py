@@ -53,14 +53,15 @@ class TaskInfo:
         return False
 
 
-def get_current_task() -> TaskInfo:
+def get_current_task() ->TaskInfo:
     """
     Return the current task.
 
     :return: a representation of the current task
 
     """
-    return get_async_backend().get_current_task()
+    """TODO: Implement this function"""
+    return cast("TaskInfo", get_async_backend().get_current_task())
 
 
 def get_running_tasks() -> list[TaskInfo]:
