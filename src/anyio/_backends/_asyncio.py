@@ -989,7 +989,8 @@ class Process(abc.Process):
         return self._process.pid
 
     @property
-    def returncode(self) -> int | None:
+    def returncode(self) ->(int | None):
+        """Return the exit code of the process if it has terminated, or None if it's still running."""
         return self._process.returncode
 
     @property
