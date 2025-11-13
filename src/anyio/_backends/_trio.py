@@ -343,7 +343,8 @@ class Process(abc.Process):
         return self._stdout
 
     @property
-    def stderr(self) -> abc.ByteReceiveStream | None:
+    def stderr(self) ->(abc.ByteReceiveStream | None):
+        """Return the stderr stream of the process."""
         return self._stderr
 
 
