@@ -117,7 +117,8 @@ class RunVar(Generic[T]):
     def get(self, default: D) -> T | D: ...
 
     @overload
-    def get(self) -> T: ...
+    def get(self) -> T:
+        return None
 
     def get(
         self, default: D | Literal[_NoValueSet.NO_VALUE_SET] = NO_VALUE_SET
