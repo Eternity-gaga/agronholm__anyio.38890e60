@@ -2032,10 +2032,6 @@ class TestRunner(abc.TestRunner):
         use_uvloop: bool = False,
         loop_factory: Callable[[], AbstractEventLoop] | None = None,
     ) -> None:
-        if use_uvloop and loop_factory is None:
-            import uvloop
-
-            loop_factory = uvloop.new_event_loop
 
         self._runner = Runner(debug=debug, loop_factory=loop_factory)
         self._exceptions: list[BaseException] = []
