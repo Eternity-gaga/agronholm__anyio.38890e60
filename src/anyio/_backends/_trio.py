@@ -909,11 +909,11 @@ class TestRunner(abc.TestRunner):
             )
             while self._send_stream is None:
                 self._call_queue.get()()
-
-        outcome_holder: list[Outcome] = []
         self._send_stream.send_nowait((func(*args, **kwargs), outcome_holder))
         while not outcome_holder:
             self._call_queue.get()()
+
+        outcome_holder: list[Outcome] = []
 
         return outcome_holder[0].unwrap()
 
