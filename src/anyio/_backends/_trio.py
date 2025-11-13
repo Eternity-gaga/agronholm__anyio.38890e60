@@ -418,7 +418,7 @@ class SocketStream(_TrioSocketMixin, abc.SocketStream):
                 data = await self._trio_socket.recv(max_bytes)
             except BaseException as exc:
                 self._convert_socket_error(exc)
-
+            
             if data:
                 return data
             else:
@@ -432,11 +432,13 @@ class SocketStream(_TrioSocketMixin, abc.SocketStream):
                     bytes_sent = await self._trio_socket.send(view)
                 except BaseException as exc:
                     self._convert_socket_error(exc)
-
                 view = view[bytes_sent:]
 
     async def send_eof(self) -> None:
-        self._trio_socket.shutdown(socket.SHUT_WR)
+        try:
+            self._trio_socket.shutdown(socket.SHUT_WR)
+        except BaseException as exc:
+            self._convert_socket_error(exc)
 
 
 class UNIXSocketStream(SocketStream, abc.UNIXSocketStream):
