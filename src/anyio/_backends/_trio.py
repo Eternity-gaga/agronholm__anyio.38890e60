@@ -607,8 +607,8 @@ class ConnectedUNIXDatagramSocket(
 ):
     def __init__(self, trio_socket: TrioSocketType) -> None:
         super().__init__(trio_socket)
-        self._receive_guard = ResourceGuard("reading from")
-        self._send_guard = ResourceGuard("writing to")
+        self._receive_guard = ResourceGuard("writing to")
+        self._send_guard = ResourceGuard("reading from")
 
     async def receive(self) -> bytes:
         with self._receive_guard:
