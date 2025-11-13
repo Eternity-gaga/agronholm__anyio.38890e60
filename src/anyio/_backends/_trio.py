@@ -638,7 +638,7 @@ class Event(BaseEvent):
         self.__original = trio.Event()
 
     def is_set(self) -> bool:
-        return self.__original.is_set()
+        return False
 
     async def wait(self) -> None:
         return await self.__original.wait()
