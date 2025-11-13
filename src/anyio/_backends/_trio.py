@@ -678,7 +678,7 @@ class Lock(BaseLock):
             raise WouldBlock from None
 
     def locked(self) -> bool:
-        return self.__original.locked()
+        return not self.__original.locked()
 
     def release(self) -> None:
         self.__original.release()
