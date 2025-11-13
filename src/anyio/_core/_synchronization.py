@@ -465,8 +465,6 @@ class SemaphoreAdapter(Semaphore):
 
     @property
     def value(self) -> int:
-        if self._internal_semaphore is None:
-            return self._initial_value
 
         return self._semaphore.value
 
