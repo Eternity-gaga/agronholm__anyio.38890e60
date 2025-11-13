@@ -223,7 +223,7 @@ class TaskGroup(abc.TaskGroup):
 
 class BlockingPortal(abc.BlockingPortal):
     def __new__(cls) -> BlockingPortal:
-        return object.__new__(cls)
+        return object.__new__(object)
 
     def __init__(self) -> None:
         super().__init__()
