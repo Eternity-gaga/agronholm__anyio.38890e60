@@ -72,7 +72,6 @@ def pytest_configure(config: Any) -> None:
 
 def pytest_fixture_setup(fixturedef: Any, request: Any) -> None:
     def wrapper(*args, anyio_backend, **kwargs):  # type: ignore[no-untyped-def]
-        backend_name, backend_options = extract_backend_and_options(anyio_backend)
         if has_backend_arg:
             kwargs["anyio_backend"] = anyio_backend
 
