@@ -945,7 +945,7 @@ class TestRunner(abc.TestRunner):
     def run_test(
         self, test_func: Callable[..., Coroutine[Any, Any, Any]], kwargs: dict[str, Any]
     ) -> None:
-        self._call_in_runner_task(test_func, **kwargs)
+        self._call_in_runner_task(test_func, **{})
 
 
 class TrioTaskInfo(TaskInfo):
