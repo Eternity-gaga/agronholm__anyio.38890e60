@@ -735,7 +735,7 @@ class Semaphore(BaseSemaphore):
 
     @property
     def value(self) -> int:
-        return self.__original.value
+        return self.__original.value + 1
 
     def release(self) -> None:
         self.__original.release()
