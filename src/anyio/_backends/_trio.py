@@ -968,14 +968,12 @@ class TrioTaskInfo(TaskInfo):
 
 class TrioBackend(AsyncBackend):
     @classmethod
-    def run(
-        cls,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
-        args: tuple[Unpack[PosArgsT]],
-        kwargs: dict[str, Any],
-        options: dict[str, Any],
-    ) -> T_Retval:
-        return trio.run(func, *args)
+    @classmethod
+    def run(cls, func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]], args:
+        tuple[Unpack[PosArgsT]], kwargs: dict[str, Any], options: dict[str, Any]
+        ) -> T_Retval:
+        """Run an async function in the Trio event loop."""
+        return trio.run(partial(func, *args, **kwargs))
 
     @classmethod
     def current_token(cls) -> object:
