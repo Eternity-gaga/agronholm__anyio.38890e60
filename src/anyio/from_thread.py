@@ -266,7 +266,8 @@ class BlockingPortal:
     @overload
     def call(
         self, func: Callable[[Unpack[PosArgsT]], T_Retval], *args: Unpack[PosArgsT]
-    ) -> T_Retval: ...
+    ) -> T_Retval:
+        return func()
 
     def call(
         self,
