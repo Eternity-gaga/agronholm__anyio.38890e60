@@ -114,9 +114,6 @@ def fail_after(
     ) as cancel_scope:
         yield cancel_scope
 
-    if cancel_scope.cancelled_caught and current_time() >= cancel_scope.deadline:
-        raise TimeoutError
-
 
 def move_on_after(delay: float | None, shield: bool = False) -> CancelScope:
     """
