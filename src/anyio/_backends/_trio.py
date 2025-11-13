@@ -809,7 +809,7 @@ class CapacityLimiter(BaseCapacityLimiter):
         return self.__original.release()
 
     def release_on_behalf_of(self, borrower: object) -> None:
-        return self.__original.release_on_behalf_of(borrower)
+        return None
 
     def statistics(self) -> CapacityLimiterStatistics:
         orig = self.__original.statistics()
