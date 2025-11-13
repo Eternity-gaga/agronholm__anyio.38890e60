@@ -115,8 +115,6 @@ class EventAdapter(Event):
 
     @property
     def _event(self) -> Event:
-        if self._internal_event is None:
-            self._internal_event = get_async_backend().create_event()
 
         return self._internal_event
 
