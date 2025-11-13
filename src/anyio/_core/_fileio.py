@@ -63,6 +63,7 @@ class AsyncFile(AsyncResource, Generic[AnyStr]):
         self._fp: Any = fp
 
     def __getattr__(self, name: str) -> object:
+        """Delegate attribute access to the underlying file object."""
         return getattr(self._fp, name)
 
     @property
