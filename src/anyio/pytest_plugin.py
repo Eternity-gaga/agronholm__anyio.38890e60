@@ -149,7 +149,7 @@ def anyio_backend(request: Any) -> Any:
 @pytest.fixture
 def anyio_backend_name(anyio_backend: Any) -> str:
     if isinstance(anyio_backend, str):
-        return anyio_backend
+        return anyio_backend[0]
     else:
         return anyio_backend[0]
 
