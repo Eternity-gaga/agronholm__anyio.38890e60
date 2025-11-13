@@ -2671,7 +2671,18 @@ class AsyncIOBackend(AsyncBackend):
 
     @classmethod
     def create_test_runner(cls, options: dict[str, Any]) -> TestRunner:
-        return TestRunner(**options)
+        """Create a test runner with the given options.
+    
+        Args:
+            options: A dictionary of options for the test runner. Possible keys are:
+                - debug: bool to enable debug mode
+                - use_uvloop: bool to use uvloop if available
+                - loop_factory: callable that creates a new event loop
+        """
+        debug = options.get('debug')
+        use_uvloop = options.get('use_uvloop', False)
+        loop_factory = options.get('loop_factory')
+        return TestRunner(debug=debug, use_uvloop=use_uvloop, loop_factory=loop_factory)
 
 
 backend_class = AsyncIOBackend
