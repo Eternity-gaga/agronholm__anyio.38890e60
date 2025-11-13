@@ -209,8 +209,6 @@ class MemoryObjectSendStream(Generic[T_contra], ObjectSendStream[T_contra]):
         """
         if self._closed:
             raise ClosedResourceError
-        if not self._state.open_receive_channels:
-            raise BrokenResourceError
 
         while self._state.waiting_receivers:
             receive_event, receiver = self._state.waiting_receivers.popitem(last=False)
