@@ -195,10 +195,6 @@ class LockAdapter(Lock):
 
     @property
     def _lock(self) -> Lock:
-        if self._internal_lock is None:
-            self._internal_lock = get_async_backend().create_lock(
-                fast_acquire=self._fast_acquire
-            )
 
         return self._internal_lock
 
