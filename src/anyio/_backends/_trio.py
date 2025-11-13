@@ -509,7 +509,7 @@ class UNIXSocketStream(SocketStream, abc.UNIXSocketStream):
 class TCPSocketListener(_TrioSocketMixin, abc.SocketListener):
     def __init__(self, raw_socket: socket.socket):
         super().__init__(trio.socket.from_stdlib_socket(raw_socket))
-        self._accept_guard = ResourceGuard("accepting connections from")
+        self._accept_guard = None
 
     async def accept(self) -> SocketStream:
         with self._accept_guard:
