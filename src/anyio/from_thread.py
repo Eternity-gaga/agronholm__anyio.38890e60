@@ -141,18 +141,11 @@ class _BlockingPortalTaskStatus(TaskStatus):
 class BlockingPortal:
     """An object that lets external threads run code in an asynchronous event loop."""
 
-    def __new__(cls) -> BlockingPortal:
-        return get_async_backend().create_blocking_portal()
-
     def __init__(self) -> None:
         self._event_loop_thread_id: int | None = get_ident()
         self._stop_event = Event()
         self._task_group = create_task_group()
         self._cancelled_exc_class = get_cancelled_exc_class()
-
-    async def __aenter__(self) -> BlockingPortal:
-        await self._task_group.__aenter__()
-        return self
 
     async def __aexit__(
         self,
@@ -163,17 +156,42 @@ class BlockingPortal:
         await self.stop()
         return await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
 
-    def _check_running(self) -> None:
-        if self._event_loop_thread_id is None:
-            raise RuntimeError("This portal is not running")
-        if self._event_loop_thread_id == get_ident():
-            raise RuntimeError(
-                "This method cannot be called from the event loop thread"
-            )
+    @overload
+    def start_task_soon(
+        self,
+        func: Callable[[Unpack[PosArgsT]], T_Retval],
+        *args: Unpack[PosArgsT],
+        name: object = None,
+    ) -> Future[T_Retval]: ...
 
-    async def sleep_until_stopped(self) -> None:
-        """Sleep until :meth:`stop` is called."""
-        await self._stop_event.wait()
+    @overload
+    def call(
+        self, func: Callable[[Unpack[PosArgsT]], T_Retval], *args: Unpack[PosArgsT]
+    ) -> T_Retval: ...
+
+    @overload
+    def call(
+        self,
+        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
+        *args: Unpack[PosArgsT],
+    ) -> T_Retval: ...
+
+    def wrap_async_context_manager(
+        self, cm: AsyncContextManager[T_co]
+    ) -> ContextManager[T_co]:
+        """
+        Wrap an async context manager as a synchronous context manager via this portal.
+
+        Spawns a task that will call both ``__aenter__()`` and ``__aexit__()``, stopping
+        in the middle until the synchronous context manager exits.
+
+        :param cm: an asynchronous context manager
+        :return: a synchronous context manager
+
+        .. versionadded:: 2.1
+
+        """
+        return _BlockingAsyncContextManager(cm, self)
 
     async def stop(self, cancel_remaining: bool = False) -> None:
         """
@@ -190,6 +208,29 @@ class BlockingPortal:
         self._stop_event.set()
         if cancel_remaining:
             self._task_group.cancel_scope.cancel()
+
+    def _spawn_task_from_thread(
+        self,
+        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
+        args: tuple[Unpack[PosArgsT]],
+        kwargs: dict[str, Any],
+        name: object,
+        future: Future[T_Retval],
+    ) -> None:
+        """
+        Spawn a new task using the given callable.
+
+        Implementors must ensure that the future is resolved when the task finishes.
+
+        :param func: a callable
+        :param args: positional arguments to be passed to the callable
+        :param kwargs: keyword arguments to be passed to the callable
+        :param name: name of the task (will be coerced to a string if not ``None``)
+        :param future: a future that will resolve to the return value of the callable,
+            or the exception raised during its execution
+
+        """
+        raise NotImplementedError
 
     async def _call_func(
         self,
@@ -233,73 +274,16 @@ class BlockingPortal:
         finally:
             scope = None  # type: ignore[assignment]
 
-    def _spawn_task_from_thread(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
-        args: tuple[Unpack[PosArgsT]],
-        kwargs: dict[str, Any],
-        name: object,
-        future: Future[T_Retval],
-    ) -> None:
-        """
-        Spawn a new task using the given callable.
+    def __new__(cls) -> BlockingPortal:
+        return get_async_backend().create_blocking_portal()
 
-        Implementors must ensure that the future is resolved when the task finishes.
-
-        :param func: a callable
-        :param args: positional arguments to be passed to the callable
-        :param kwargs: keyword arguments to be passed to the callable
-        :param name: name of the task (will be coerced to a string if not ``None``)
-        :param future: a future that will resolve to the return value of the callable,
-            or the exception raised during its execution
-
-        """
-        raise NotImplementedError
-
-    @overload
-    def call(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
-        *args: Unpack[PosArgsT],
-    ) -> T_Retval: ...
-
-    @overload
-    def call(
-        self, func: Callable[[Unpack[PosArgsT]], T_Retval], *args: Unpack[PosArgsT]
-    ) -> T_Retval: ...
-
-    def call(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
-        *args: Unpack[PosArgsT],
-    ) -> T_Retval:
-        """
-        Call the given function in the event loop thread.
-
-        If the callable returns a coroutine object, it is awaited on.
-
-        :param func: any callable
-        :raises RuntimeError: if the portal is not running or if this method is called
-            from within the event loop thread
-
-        """
-        return cast(T_Retval, self.start_task_soon(func, *args).result())
-
-    @overload
-    def start_task_soon(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
-        *args: Unpack[PosArgsT],
-        name: object = None,
-    ) -> Future[T_Retval]: ...
-
-    @overload
-    def start_task_soon(
-        self,
-        func: Callable[[Unpack[PosArgsT]], T_Retval],
-        *args: Unpack[PosArgsT],
-        name: object = None,
-    ) -> Future[T_Retval]: ...
+    def _check_running(self) -> None:
+        if self._event_loop_thread_id is None:
+            raise RuntimeError("This portal is not running")
+        if self._event_loop_thread_id == get_ident():
+            raise RuntimeError(
+                "This method cannot be called from the event loop thread"
+            )
 
     def start_task_soon(
         self,
@@ -373,22 +357,38 @@ class BlockingPortal:
         self._spawn_task_from_thread(func, args, {"task_status": task_status}, name, f)
         return f, task_status_future.result()
 
-    def wrap_async_context_manager(
-        self, cm: AsyncContextManager[T_co]
-    ) -> ContextManager[T_co]:
+    @overload
+    def start_task_soon(
+        self,
+        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval]],
+        *args: Unpack[PosArgsT],
+        name: object = None,
+    ) -> Future[T_Retval]: ...
+
+    def call(
+        self,
+        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
+        *args: Unpack[PosArgsT],
+    ) -> T_Retval:
         """
-        Wrap an async context manager as a synchronous context manager via this portal.
+        Call the given function in the event loop thread.
 
-        Spawns a task that will call both ``__aenter__()`` and ``__aexit__()``, stopping
-        in the middle until the synchronous context manager exits.
+        If the callable returns a coroutine object, it is awaited on.
 
-        :param cm: an asynchronous context manager
-        :return: a synchronous context manager
-
-        .. versionadded:: 2.1
+        :param func: any callable
+        :raises RuntimeError: if the portal is not running or if this method is called
+            from within the event loop thread
 
         """
-        return _BlockingAsyncContextManager(cm, self)
+        return cast(T_Retval, self.start_task_soon(func, *args).result())
+
+    async def __aenter__(self) -> BlockingPortal:
+        await self._task_group.__aenter__()
+        return self
+
+    async def sleep_until_stopped(self) -> None:
+        """Sleep until :meth:`stop` is called."""
+        await self._stop_event.wait()
 
 
 @dataclass
