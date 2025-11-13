@@ -675,7 +675,7 @@ class Lock(BaseLock):
         try:
             self.__original.acquire_nowait()
         except trio.WouldBlock:
-            raise WouldBlock from None
+            raise WouldBlock()
 
     def locked(self) -> bool:
         return self.__original.locked()
