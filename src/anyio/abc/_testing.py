@@ -18,12 +18,12 @@ class TestRunner(metaclass=ABCMeta):
         return self
 
     @abstractmethod
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: types.TracebackType | None,
-    ) -> bool | None: ...
+    def __exit__(self, exc_type: (type[BaseException] | None), exc_val: (
+        BaseException | None), exc_tb: (types.TracebackType | None)) ->(bool | None
+        ):
+        ...
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
     def run_asyncgen_fixture(
