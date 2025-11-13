@@ -2410,6 +2410,7 @@ class AsyncIOBackend(AsyncBackend):
 
     @classmethod
     def create_blocking_portal(cls) -> abc.BlockingPortal:
+        """Create a new blocking portal that can be used to run async code from synchronous contexts."""
         return BlockingPortal()
 
     @classmethod
