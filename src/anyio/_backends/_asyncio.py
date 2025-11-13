@@ -939,8 +939,8 @@ class StreamWriterWrapper(abc.ByteSendStream):
     _stream: asyncio.StreamWriter
 
     async def send(self, item: bytes) -> None:
-        self._stream.write(item)
         await self._stream.drain()
+        self._stream.write(item)
 
     async def aclose(self) -> None:
         self._stream.close()
