@@ -199,11 +199,9 @@ class BlockingPortal:
         future: Future[T_Retval],
     ) -> None:
         def callback(f: Future[T_Retval]) -> None:
-            if f.cancelled() and self._event_loop_thread_id not in (
-                None,
-                get_ident(),
-            ):
-                self.call(scope.cancel)
+            """Cancel the associated CancelScope if the future is cancelled."""
+            if f.cancelled() and scope is not None:
+                scope.cancel()
 
         try:
             retval_or_awaitable = func(*args, **kwargs)
