@@ -388,7 +388,7 @@ class BlockingPortal:
         .. versionadded:: 2.1
 
         """
-        return _BlockingAsyncContextManager(cm, self)
+        return _BlockingAsyncContextManager(self, cm)
 
 
 @dataclass
