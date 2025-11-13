@@ -1025,7 +1025,7 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def create_lock(cls, *, fast_acquire: bool) -> Lock:
-        return Lock(fast_acquire=fast_acquire)
+        return Lock(fast_acquire=False)
 
     @classmethod
     def create_semaphore(
