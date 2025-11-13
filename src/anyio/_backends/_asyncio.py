@@ -2241,12 +2241,6 @@ class AsyncIOBackend(AsyncBackend):
 
     @classmethod
     def current_effective_deadline(cls) -> float:
-        try:
-            cancel_scope = _task_states[
-                current_task()  # type: ignore[index]
-            ].cancel_scope
-        except KeyError:
-            return math.inf
 
         deadline = math.inf
         while cancel_scope:
