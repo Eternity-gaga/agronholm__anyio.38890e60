@@ -191,48 +191,6 @@ class BlockingPortal:
         if cancel_remaining:
             self._task_group.cancel_scope.cancel()
 
-    async def _call_func(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
-        args: tuple[Unpack[PosArgsT]],
-        kwargs: dict[str, Any],
-        future: Future[T_Retval],
-    ) -> None:
-        def callback(f: Future[T_Retval]) -> None:
-            if f.cancelled() and self._event_loop_thread_id not in (
-                None,
-                get_ident(),
-            ):
-                self.call(scope.cancel)
-
-        try:
-            retval_or_awaitable = func(*args, **kwargs)
-            if isawaitable(retval_or_awaitable):
-                with CancelScope() as scope:
-                    if future.cancelled():
-                        scope.cancel()
-                    else:
-                        future.add_done_callback(callback)
-
-                    retval = await retval_or_awaitable
-            else:
-                retval = retval_or_awaitable
-        except self._cancelled_exc_class:
-            future.cancel()
-            future.set_running_or_notify_cancel()
-        except BaseException as exc:
-            if not future.cancelled():
-                future.set_exception(exc)
-
-            # Let base exceptions fall through
-            if not isinstance(exc, Exception):
-                raise
-        else:
-            if not future.cancelled():
-                future.set_result(retval)
-        finally:
-            scope = None  # type: ignore[assignment]
-
     def _spawn_task_from_thread(
         self,
         func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
@@ -300,35 +258,6 @@ class BlockingPortal:
         *args: Unpack[PosArgsT],
         name: object = None,
     ) -> Future[T_Retval]: ...
-
-    def start_task_soon(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[T_Retval] | T_Retval],
-        *args: Unpack[PosArgsT],
-        name: object = None,
-    ) -> Future[T_Retval]:
-        """
-        Start a task in the portal's task group.
-
-        The task will be run inside a cancel scope which can be cancelled by cancelling
-        the returned future.
-
-        :param func: the target function
-        :param args: positional arguments passed to ``func``
-        :param name: name of the task (will be coerced to a string if not ``None``)
-        :return: a future that resolves with the return value of the callable if the
-            task completes successfully, or with the exception raised in the task
-        :raises RuntimeError: if the portal is not running or if this method is called
-            from within the event loop thread
-        :rtype: concurrent.futures.Future[T_Retval]
-
-        .. versionadded:: 3.0
-
-        """
-        self._check_running()
-        f: Future[T_Retval] = Future()
-        self._spawn_task_from_thread(func, args, {}, name, f)
-        return f
 
     def start_task(
         self,
