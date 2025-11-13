@@ -157,5 +157,9 @@ class RunVar(Generic[T]):
 
         token._redeemed = True
 
-    def __repr__(self) -> str:
-        return f"<RunVar name={self._name!r}>"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        if self._default is self.NO_VALUE_SET:
+            return f"RunVar(name={self._name!r})"
+        else:
+            return f"RunVar(name={self._name!r}, default={self._default!r})"
