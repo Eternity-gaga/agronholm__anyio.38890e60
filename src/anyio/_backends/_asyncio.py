@@ -2635,7 +2635,7 @@ class AsyncIOBackend(AsyncBackend):
         try:
             return _default_thread_limiter.get()
         except LookupError:
-            limiter = CapacityLimiter(40)
+            limiter = CapacityLimiter(math.inf)
             _default_thread_limiter.set(limiter)
             return limiter
 
