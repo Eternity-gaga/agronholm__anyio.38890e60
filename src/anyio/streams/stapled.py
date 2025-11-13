@@ -105,37 +105,33 @@ class MultiListener(Generic[T_Stream], Listener[T_Stream]):
     :param listeners: listeners to serve
     :type listeners: Sequence[Listener[T_Stream]]
     """
-
     listeners: Sequence[Listener[T_Stream]]
 
-    def __post_init__(self) -> None:
-        listeners: list[Listener[T_Stream]] = []
+    def __post_init__(self) ->None:
+        """Flatten any nested MultiListeners in the listeners sequence"""
+        flattened = []
         for listener in self.listeners:
             if isinstance(listener, MultiListener):
-                listeners.extend(listener.listeners)
-                del listener.listeners[:]  # type: ignore[attr-defined]
+                flattened.extend(listener.listeners)
             else:
-                listeners.append(listener)
+                flattened.append(listener)
+        self.listeners = flattened
 
-        self.listeners = listeners
-
-    async def serve(
-        self, handler: Callable[[T_Stream], Any], task_group: TaskGroup | None = None
-    ) -> None:
+    async def serve(self, handler: Callable[[T_Stream], Any], task_group: (
+        TaskGroup | None)=None) ->None:
         from .. import create_task_group
-
         async with create_task_group() as tg:
             for listener in self.listeners:
                 tg.start_soon(listener.serve, handler, task_group)
 
-    async def aclose(self) -> None:
+    async def aclose(self) ->None:
         for listener in self.listeners:
             await listener.aclose()
 
     @property
-    def extra_attributes(self) -> Mapping[Any, Callable[[], Any]]:
-        attributes: dict = {}
+    def extra_attributes(self) ->Mapping[Any, Callable[[], Any]]:
+        """Combine extra attributes from all listeners, with later listeners overriding earlier ones"""
+        attributes = {}
         for listener in self.listeners:
             attributes.update(listener.extra_attributes)
-
         return attributes
