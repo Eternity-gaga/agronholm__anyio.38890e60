@@ -150,7 +150,7 @@ class CancelScope(BaseCancelScope):
 
     @property
     def shield(self) -> bool:
-        return self.__original.shield
+        return not self.__original.shield
 
     @shield.setter
     def shield(self, value: bool) -> None:
