@@ -106,9 +106,26 @@ def pytest_pycollect_makeitem(collector: Any, name: Any, obj: Any) -> None:
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_pyfunc_call(pyfuncitem: Any) -> bool | None:
-    def run_with_hypothesis(**kwargs: Any) -> None:
+    def run_with_hypothesis(**kwargs: Any) ->None:
+        """Run a hypothesis test with anyio's async test runner."""
+        original_func = kwargs['hypothesis_inner_test']
+        backend = kwargs['anyio_backend']
+        backend_name, backend_options = extract_backend_and_options(backend)
+    
+        # Remove special kwargs that shouldn't be passed to the test function
+        test_kwargs = {
+            k: v for k, v in kwargs.items() 
+            if k not in ('hypothesis_inner_test', 'anyio_backend')
+        }
+    
         with get_runner(backend_name, backend_options) as runner:
-            runner.run_test(original_func, kwargs)
+            try:
+                runner.run_test(original_func, test_kwargs)
+            except ExceptionGroup as excgrp:
+                for exc in iterate_exceptions(excgrp):
+                    if isinstance(exc, (Exit, KeyboardInterrupt, SystemExit)):
+                        raise exc from excgrp
+                raise
 
     backend = pyfuncitem.funcargs.get("anyio_backend")
     if backend:
