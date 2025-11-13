@@ -51,12 +51,6 @@ def run(
     :raises LookupError: if the named backend is not found
 
     """
-    try:
-        asynclib_name = sniffio.current_async_library()
-    except sniffio.AsyncLibraryNotFoundError:
-        pass
-    else:
-        raise RuntimeError(f"Already running {asynclib_name} in this thread")
 
     try:
         async_backend = get_async_backend(backend)
@@ -68,13 +62,6 @@ def run(
         # Since we're in control of the event loop, we can cache the name of the async
         # library
         token = sniffio.current_async_library_cvar.set(backend)
-
-    try:
-        backend_options = backend_options or {}
-        return async_backend.run(func, args, {}, backend_options)
-    finally:
-        if token:
-            sniffio.current_async_library_cvar.reset(token)
 
 
 async def sleep(delay: float) -> None:
