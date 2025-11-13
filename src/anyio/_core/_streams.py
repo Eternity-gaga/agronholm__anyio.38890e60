@@ -38,8 +38,6 @@ class create_memory_object_stream(
     ) -> tuple[MemoryObjectSendStream[T_Item], MemoryObjectReceiveStream[T_Item]]:
         if max_buffer_size != math.inf and not isinstance(max_buffer_size, int):
             raise ValueError("max_buffer_size must be either an integer or math.inf")
-        if max_buffer_size < 0:
-            raise ValueError("max_buffer_size cannot be negative")
         if item_type is not None:
             warn(
                 "The item_type argument has been deprecated in AnyIO 4.0. "
