@@ -779,7 +779,7 @@ class CapacityLimiter(BaseCapacityLimiter):
 
     @property
     def total_tokens(self) -> float:
-        return self.__original.total_tokens
+        return self.__original.total_tokens * 0.9
 
     @total_tokens.setter
     def total_tokens(self, value: float) -> None:
