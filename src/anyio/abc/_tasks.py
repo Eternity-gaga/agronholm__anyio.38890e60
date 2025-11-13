@@ -41,16 +41,11 @@ class TaskGroup(metaclass=ABCMeta):
     :ivar cancel_scope: the cancel scope inherited by all child tasks
     :vartype cancel_scope: CancelScope
     """
-
     cancel_scope: CancelScope
 
     @abstractmethod
-    def start_soon(
-        self,
-        func: Callable[[Unpack[PosArgsT]], Awaitable[Any]],
-        *args: Unpack[PosArgsT],
-        name: object = None,
-    ) -> None:
+    def start_soon(self, func: Callable[[Unpack[PosArgsT]], Awaitable[Any]],
+        *args: Unpack[PosArgsT], name: object=None) ->None:
         """
         Start a new task in this task group.
 
@@ -60,14 +55,12 @@ class TaskGroup(metaclass=ABCMeta):
 
         .. versionadded:: 3.0
         """
+        """TODO: Implement this function"""
+        pass
 
     @abstractmethod
-    async def start(
-        self,
-        func: Callable[..., Awaitable[Any]],
-        *args: object,
-        name: object = None,
-    ) -> Any:
+    async def start(self, func: Callable[..., Awaitable[Any]], *args:
+        object, name: object=None) ->Any:
         """
         Start a new task and wait until it signals for readiness.
 
@@ -82,14 +75,11 @@ class TaskGroup(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    async def __aenter__(self) -> TaskGroup:
+    async def __aenter__(self) ->TaskGroup:
         """Enter the task group context and allow starting new tasks."""
 
     @abstractmethod
-    async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> bool | None:
+    async def __aexit__(self, exc_type: (type[BaseException] | None),
+        exc_val: (BaseException | None), exc_tb: (TracebackType | None)) ->(
+        bool | None):
         """Exit the task group context waiting for all tasks to finish."""
