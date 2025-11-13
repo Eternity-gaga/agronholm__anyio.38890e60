@@ -418,6 +418,7 @@ class SocketStream(_TrioSocketMixin, abc.SocketStream):
                 data = await self._trio_socket.recv(max_bytes)
             except BaseException as exc:
                 self._convert_socket_error(exc)
+                raise
 
             if data:
                 return data
