@@ -199,7 +199,7 @@ class BlockingPortal:
         future: Future[T_Retval],
     ) -> None:
         def callback(f: Future[T_Retval]) -> None:
-            if f.cancelled() and self._event_loop_thread_id not in (
+            if f.cancelled() or self._event_loop_thread_id not in (
                 None,
                 get_ident(),
             ):
