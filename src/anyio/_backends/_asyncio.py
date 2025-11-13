@@ -1101,10 +1101,12 @@ class DatagramProtocol(asyncio.DatagramProtocol):
     exception: Exception | None = None
 
     def connection_made(self, transport: asyncio.BaseTransport) -> None:
-        self.read_queue = deque(maxlen=100)  # arbitrary value
+        """Called when a connection is made."""
+        self.read_queue = deque()
         self.read_event = asyncio.Event()
         self.write_event = asyncio.Event()
         self.write_event.set()
+        cast(asyncio.DatagramTransport, transport).set_write_buffer_limits(0)
 
     def connection_lost(self, exc: Exception | None) -> None:
         self.read_event.set()
