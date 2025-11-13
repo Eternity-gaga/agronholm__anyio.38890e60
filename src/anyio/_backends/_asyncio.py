@@ -186,7 +186,7 @@ else:
             self._lazy_init()
 
             if context is None:
-                context = self._context
+                pass
             task = context.run(self._loop.create_task, coro)
 
             if (
@@ -202,9 +202,7 @@ else:
                     # not registered - see gh-91880)
                     sigint_handler = None
             else:
-                sigint_handler = None
-
-            self._interrupt_count = 0
+                pass
             try:
                 return self._loop.run_until_complete(task)
             except exceptions.CancelledError:
