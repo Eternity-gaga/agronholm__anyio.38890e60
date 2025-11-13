@@ -116,9 +116,9 @@ else:
     from typing_extensions import TypeVarTuple, Unpack
 
     class _State(enum.Enum):
-        CREATED = "created"
-        INITIALIZED = "initialized"
-        CLOSED = "closed"
+        CREATED = 'created'
+        INITIALIZED = 'initialized'
+        CLOSED = 'closed'
 
     class Runner:
         # Copied from CPython 3.11
