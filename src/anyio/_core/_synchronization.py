@@ -357,16 +357,12 @@ class Semaphore:
         self,
         initial_value: int,
         *,
-        max_value: int | None = None,
+        max_value: None | int = None,
         fast_acquire: bool = False,
     ):
         if not isinstance(initial_value, int):
             raise TypeError("initial_value must be an integer")
-        if initial_value < 0:
-            raise ValueError("initial_value must be >= 0")
         if max_value is not None:
-            if not isinstance(max_value, int):
-                raise TypeError("max_value must be an integer or None")
             if max_value < initial_value:
                 raise ValueError(
                     "max_value must be equal to or higher than initial_value"
