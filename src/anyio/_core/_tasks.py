@@ -134,7 +134,7 @@ def move_on_after(delay: float | None, shield: bool = False) -> CancelScope:
     return get_async_backend().create_cancel_scope(deadline=deadline, shield=shield)
 
 
-def current_effective_deadline() -> float:
+def current_effective_deadline() ->float:
     """
     Return the nearest deadline among all the cancel scopes effective for the current
     task.
