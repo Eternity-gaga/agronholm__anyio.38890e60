@@ -510,12 +510,6 @@ class CancelScope(BaseCancelScope):
                     else:
                         task.cancel()
 
-        # Deliver cancellation to child scopes that aren't shielded or running their own
-        # cancellation callbacks
-        for scope in self._child_scopes:
-            if not scope._shield and not scope.cancel_called:
-                should_retry = scope._deliver_cancellation(origin) or should_retry
-
         # Schedule another callback if there are still tasks left
         if origin is self:
             if should_retry:
