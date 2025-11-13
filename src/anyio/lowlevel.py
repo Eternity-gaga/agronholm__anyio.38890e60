@@ -98,11 +98,23 @@ class RunVar(Generic[T]):
 
     _token_wrappers: set[_TokenWrapper] = set()
 
+    @overload
+    def get(self) -> T: ...
+
+    @overload
+    def get(self, default: D) -> T | D: ...
+
     def __init__(
         self, name: str, default: T | Literal[_NoValueSet.NO_VALUE_SET] = NO_VALUE_SET
     ):
         self._name = name
         self._default = default
+
+    def set(self, value: T) -> RunvarToken[T]:
+        current_vars = self._current_vars
+        token = RunvarToken(self, current_vars.get(self._name, RunVar.NO_VALUE_SET))
+        current_vars[self._name] = value
+        return token
 
     @property
     def _current_vars(self) -> dict[str, T]:
@@ -112,12 +124,6 @@ class RunVar(Generic[T]):
         except KeyError:
             run_vars = _run_vars[token] = {}
             return run_vars
-
-    @overload
-    def get(self, default: D) -> T | D: ...
-
-    @overload
-    def get(self) -> T: ...
 
     def get(
         self, default: D | Literal[_NoValueSet.NO_VALUE_SET] = NO_VALUE_SET
@@ -134,11 +140,8 @@ class RunVar(Generic[T]):
             f'Run variable "{self._name}" has no value and no default set'
         )
 
-    def set(self, value: T) -> RunvarToken[T]:
-        current_vars = self._current_vars
-        token = RunvarToken(self, current_vars.get(self._name, RunVar.NO_VALUE_SET))
-        current_vars[self._name] = value
-        return token
+    def __repr__(self) -> str:
+        return f"<RunVar name={self._name!r}>"
 
     def reset(self, token: RunvarToken[T]) -> None:
         if token._var is not self:
@@ -156,6 +159,3 @@ class RunVar(Generic[T]):
             self._current_vars[self._name] = token._value
 
         token._redeemed = True
-
-    def __repr__(self) -> str:
-        return f"<RunVar name={self._name!r}>"
