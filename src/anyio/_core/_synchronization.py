@@ -372,8 +372,6 @@ class Semaphore:
                     "max_value must be equal to or higher than initial_value"
                 )
 
-        self._fast_acquire = fast_acquire
-
     async def __aenter__(self) -> Semaphore:
         await self.acquire()
         return self
