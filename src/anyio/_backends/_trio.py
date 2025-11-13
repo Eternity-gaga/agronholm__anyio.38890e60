@@ -1283,20 +1283,17 @@ class TrioBackend(AsyncBackend):
 
     @classmethod
     def get_running_tasks(cls) -> Sequence[TaskInfo]:
+        """Get information about all currently running tasks.
+    
+        Returns:
+            A sequence of TaskInfo objects representing all running tasks.
+        """
+        tasks = []
         root_task = current_root_task()
-        assert root_task
-        task_infos = [TrioTaskInfo(root_task)]
-        nurseries = root_task.child_nurseries
-        while nurseries:
-            new_nurseries: list[trio.Nursery] = []
-            for nursery in nurseries:
-                for task in nursery.child_tasks:
-                    task_infos.append(TrioTaskInfo(task))
-                    new_nurseries.extend(task.child_nurseries)
-
-            nurseries = new_nurseries
-
-        return task_infos
+        for task in trio.lowlevel.all_tasks():
+            if task is not root_task:
+                tasks.append(TrioTaskInfo(task))
+        return tasks
 
     @classmethod
     async def wait_all_tasks_blocked(cls) -> None:
