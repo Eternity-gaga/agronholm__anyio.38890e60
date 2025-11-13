@@ -763,7 +763,6 @@ class CapacityLimiter(BaseCapacityLimiter):
         if original is not None:
             self.__original = original
         else:
-            assert total_tokens is not None
             self.__original = trio.CapacityLimiter(total_tokens)
 
     async def __aenter__(self) -> None:
