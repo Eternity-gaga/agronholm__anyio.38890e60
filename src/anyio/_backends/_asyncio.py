@@ -1008,14 +1008,9 @@ class Process(abc.Process):
 def _forcibly_shutdown_process_pool_on_exit(
     workers: set[Process], _task: object
 ) -> None:
+    child_watcher: asyncio.AbstractChildWatcher | None = None
     """
     Forcibly shuts down worker processes belonging to this event loop."""
-    child_watcher: asyncio.AbstractChildWatcher | None = None
-    if sys.version_info < (3, 12):
-        try:
-            child_watcher = asyncio.get_event_loop_policy().get_child_watcher()
-        except NotImplementedError:
-            pass
 
     # Close as much as possible (w/o async/await) to avoid warnings
     for process in workers:
@@ -1028,6 +1023,11 @@ def _forcibly_shutdown_process_pool_on_exit(
         process.kill()
         if child_watcher:
             child_watcher.remove_child_handler(process.pid)
+    if sys.version_info < (3, 12):
+        try:
+            child_watcher = asyncio.get_event_loop_policy().get_child_watcher()
+        except NotImplementedError:
+            pass
 
 
 async def _shutdown_process_pool_on_exit(workers: set[abc.Process]) -> None:
