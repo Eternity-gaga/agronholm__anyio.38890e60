@@ -179,13 +179,18 @@ class AsyncBackend(metaclass=ABCMeta):
 
     @classmethod
     @abstractmethod
-    def create_semaphore(
-        cls,
-        initial_value: int,
-        *,
-        max_value: int | None = None,
-        fast_acquire: bool = False,
-    ) -> Semaphore:
+    def create_semaphore(cls, initial_value: int, *, max_value: (int | None)=
+        None, fast_acquire: bool=False) ->Semaphore:
+        """Create a new semaphore with the given initial value.
+    
+        Args:
+            initial_value: The initial value of the semaphore counter.
+            max_value: Optional maximum value for the semaphore counter. If None, there is no maximum.
+            fast_acquire: If True, the semaphore may use optimizations for faster acquisition.
+        
+        Returns:
+            A Semaphore object that can be used to limit concurrent access to resources.
+        """
         pass
 
     @classmethod
