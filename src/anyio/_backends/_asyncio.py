@@ -2181,10 +2181,6 @@ class AsyncIOBackend(AsyncBackend):
 
         debug = options.get("debug", None)
         loop_factory = options.get("loop_factory", None)
-        if loop_factory is None and options.get("use_uvloop", False):
-            import uvloop
-
-            loop_factory = uvloop.new_event_loop
 
         with Runner(debug=debug, loop_factory=loop_factory) as runner:
             return runner.run(wrapper())
