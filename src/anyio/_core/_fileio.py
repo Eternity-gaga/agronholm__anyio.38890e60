@@ -264,100 +264,6 @@ class Path:
 
     __weakref__: Any
 
-    def __init__(self, *args: str | PathLike[str]) -> None:
-        self._path: Final[pathlib.Path] = pathlib.Path(*args)
-
-    def __fspath__(self) -> str:
-        return self._path.__fspath__()
-
-    def __str__(self) -> str:
-        return self._path.__str__()
-
-    def __repr__(self) -> str:
-        return f"{self.__class__.__name__}({self.as_posix()!r})"
-
-    def __bytes__(self) -> bytes:
-        return self._path.__bytes__()
-
-    def __hash__(self) -> int:
-        return self._path.__hash__()
-
-    def __eq__(self, other: object) -> bool:
-        target = other._path if isinstance(other, Path) else other
-        return self._path.__eq__(target)
-
-    def __lt__(self, other: pathlib.PurePath | Path) -> bool:
-        target = other._path if isinstance(other, Path) else other
-        return self._path.__lt__(target)
-
-    def __le__(self, other: pathlib.PurePath | Path) -> bool:
-        target = other._path if isinstance(other, Path) else other
-        return self._path.__le__(target)
-
-    def __gt__(self, other: pathlib.PurePath | Path) -> bool:
-        target = other._path if isinstance(other, Path) else other
-        return self._path.__gt__(target)
-
-    def __ge__(self, other: pathlib.PurePath | Path) -> bool:
-        target = other._path if isinstance(other, Path) else other
-        return self._path.__ge__(target)
-
-    def __truediv__(self, other: str | PathLike[str]) -> Path:
-        return Path(self._path / other)
-
-    def __rtruediv__(self, other: str | PathLike[str]) -> Path:
-        return Path(other) / self
-
-    @property
-    def parts(self) -> tuple[str, ...]:
-        return self._path.parts
-
-    @property
-    def drive(self) -> str:
-        return self._path.drive
-
-    @property
-    def root(self) -> str:
-        return self._path.root
-
-    @property
-    def anchor(self) -> str:
-        return self._path.anchor
-
-    @property
-    def parents(self) -> Sequence[Path]:
-        return tuple(Path(p) for p in self._path.parents)
-
-    @property
-    def parent(self) -> Path:
-        return Path(self._path.parent)
-
-    @property
-    def name(self) -> str:
-        return self._path.name
-
-    @property
-    def suffix(self) -> str:
-        return self._path.suffix
-
-    @property
-    def suffixes(self) -> list[str]:
-        return self._path.suffixes
-
-    @property
-    def stem(self) -> str:
-        return self._path.stem
-
-    async def absolute(self) -> Path:
-        path = await to_thread.run_sync(self._path.absolute)
-        return Path(path)
-
-    def as_posix(self) -> str:
-        return self._path.as_posix()
-
-    def as_uri(self) -> str:
-        return self._path.as_uri()
-
     if sys.version_info >= (3, 13):
         parser = pathlib.Path.parser
 
@@ -379,151 +285,6 @@ class Path:
         def match(self, path_pattern: str) -> bool:
             return self._path.match(path_pattern)
 
-    def is_relative_to(self, other: str | PathLike[str]) -> bool:
-        try:
-            self.relative_to(other)
-            return True
-        except ValueError:
-            return False
-
-    async def is_junction(self) -> bool:
-        return await to_thread.run_sync(self._path.is_junction)
-
-    async def chmod(self, mode: int, *, follow_symlinks: bool = True) -> None:
-        func = partial(os.chmod, follow_symlinks=follow_symlinks)
-        return await to_thread.run_sync(func, self._path, mode)
-
-    @classmethod
-    async def cwd(cls) -> Path:
-        path = await to_thread.run_sync(pathlib.Path.cwd)
-        return cls(path)
-
-    async def exists(self) -> bool:
-        return await to_thread.run_sync(self._path.exists, abandon_on_cancel=True)
-
-    async def expanduser(self) -> Path:
-        return Path(
-            await to_thread.run_sync(self._path.expanduser, abandon_on_cancel=True)
-        )
-
-    def glob(self, pattern: str) -> AsyncIterator[Path]:
-        gen = self._path.glob(pattern)
-        return _PathIterator(gen)
-
-    async def group(self) -> str:
-        return await to_thread.run_sync(self._path.group, abandon_on_cancel=True)
-
-    async def hardlink_to(
-        self, target: str | bytes | PathLike[str] | PathLike[bytes]
-    ) -> None:
-        if isinstance(target, Path):
-            target = target._path
-
-        await to_thread.run_sync(os.link, target, self)
-
-    @classmethod
-    async def home(cls) -> Path:
-        home_path = await to_thread.run_sync(pathlib.Path.home)
-        return cls(home_path)
-
-    def is_absolute(self) -> bool:
-        return self._path.is_absolute()
-
-    async def is_block_device(self) -> bool:
-        return await to_thread.run_sync(
-            self._path.is_block_device, abandon_on_cancel=True
-        )
-
-    async def is_char_device(self) -> bool:
-        return await to_thread.run_sync(
-            self._path.is_char_device, abandon_on_cancel=True
-        )
-
-    async def is_dir(self) -> bool:
-        return await to_thread.run_sync(self._path.is_dir, abandon_on_cancel=True)
-
-    async def is_fifo(self) -> bool:
-        return await to_thread.run_sync(self._path.is_fifo, abandon_on_cancel=True)
-
-    async def is_file(self) -> bool:
-        return await to_thread.run_sync(self._path.is_file, abandon_on_cancel=True)
-
-    async def is_mount(self) -> bool:
-        return await to_thread.run_sync(
-            os.path.ismount, self._path, abandon_on_cancel=True
-        )
-
-    def is_reserved(self) -> bool:
-        return self._path.is_reserved()
-
-    async def is_socket(self) -> bool:
-        return await to_thread.run_sync(self._path.is_socket, abandon_on_cancel=True)
-
-    async def is_symlink(self) -> bool:
-        return await to_thread.run_sync(self._path.is_symlink, abandon_on_cancel=True)
-
-    def iterdir(self) -> AsyncIterator[Path]:
-        gen = self._path.iterdir()
-        return _PathIterator(gen)
-
-    def joinpath(self, *args: str | PathLike[str]) -> Path:
-        return Path(self._path.joinpath(*args))
-
-    async def lchmod(self, mode: int) -> None:
-        await to_thread.run_sync(self._path.lchmod, mode)
-
-    async def lstat(self) -> os.stat_result:
-        return await to_thread.run_sync(self._path.lstat, abandon_on_cancel=True)
-
-    async def mkdir(
-        self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False
-    ) -> None:
-        await to_thread.run_sync(self._path.mkdir, mode, parents, exist_ok)
-
-    @overload
-    async def open(
-        self,
-        mode: OpenBinaryMode,
-        buffering: int = ...,
-        encoding: str | None = ...,
-        errors: str | None = ...,
-        newline: str | None = ...,
-    ) -> AsyncFile[bytes]: ...
-
-    @overload
-    async def open(
-        self,
-        mode: OpenTextMode = ...,
-        buffering: int = ...,
-        encoding: str | None = ...,
-        errors: str | None = ...,
-        newline: str | None = ...,
-    ) -> AsyncFile[str]: ...
-
-    async def open(
-        self,
-        mode: str = "r",
-        buffering: int = -1,
-        encoding: str | None = None,
-        errors: str | None = None,
-        newline: str | None = None,
-    ) -> AsyncFile[Any]:
-        fp = await to_thread.run_sync(
-            self._path.open, mode, buffering, encoding, errors, newline
-        )
-        return AsyncFile(fp)
-
-    async def owner(self) -> str:
-        return await to_thread.run_sync(self._path.owner, abandon_on_cancel=True)
-
-    async def read_bytes(self) -> bytes:
-        return await to_thread.run_sync(self._path.read_bytes)
-
-    async def read_text(
-        self, encoding: str | None = None, errors: str | None = None
-    ) -> str:
-        return await to_thread.run_sync(self._path.read_text, encoding, errors)
-
     if sys.version_info >= (3, 12):
 
         def relative_to(
@@ -535,67 +296,6 @@ class Path:
 
         def relative_to(self, *other: str | PathLike[str]) -> Path:
             return Path(self._path.relative_to(*other))
-
-    async def readlink(self) -> Path:
-        target = await to_thread.run_sync(os.readlink, self._path)
-        return Path(target)
-
-    async def rename(self, target: str | pathlib.PurePath | Path) -> Path:
-        if isinstance(target, Path):
-            target = target._path
-
-        await to_thread.run_sync(self._path.rename, target)
-        return Path(target)
-
-    async def replace(self, target: str | pathlib.PurePath | Path) -> Path:
-        if isinstance(target, Path):
-            target = target._path
-
-        await to_thread.run_sync(self._path.replace, target)
-        return Path(target)
-
-    async def resolve(self, strict: bool = False) -> Path:
-        func = partial(self._path.resolve, strict=strict)
-        return Path(await to_thread.run_sync(func, abandon_on_cancel=True))
-
-    def rglob(self, pattern: str) -> AsyncIterator[Path]:
-        gen = self._path.rglob(pattern)
-        return _PathIterator(gen)
-
-    async def rmdir(self) -> None:
-        await to_thread.run_sync(self._path.rmdir)
-
-    async def samefile(self, other_path: str | PathLike[str]) -> bool:
-        if isinstance(other_path, Path):
-            other_path = other_path._path
-
-        return await to_thread.run_sync(
-            self._path.samefile, other_path, abandon_on_cancel=True
-        )
-
-    async def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
-        func = partial(os.stat, follow_symlinks=follow_symlinks)
-        return await to_thread.run_sync(func, self._path, abandon_on_cancel=True)
-
-    async def symlink_to(
-        self,
-        target: str | bytes | PathLike[str] | PathLike[bytes],
-        target_is_directory: bool = False,
-    ) -> None:
-        if isinstance(target, Path):
-            target = target._path
-
-        await to_thread.run_sync(self._path.symlink_to, target, target_is_directory)
-
-    async def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
-        await to_thread.run_sync(self._path.touch, mode, exist_ok)
-
-    async def unlink(self, missing_ok: bool = False) -> None:
-        try:
-            await to_thread.run_sync(self._path.unlink)
-        except FileNotFoundError:
-            if not missing_ok:
-                raise
 
     if sys.version_info >= (3, 12):
 
@@ -620,20 +320,113 @@ class Path:
                 root, dirs, paths = value
                 yield Path(root), dirs, paths
 
-    def with_name(self, name: str) -> Path:
-        return Path(self._path.with_name(name))
+    async def owner(self) -> str:
+        return await to_thread.run_sync(self._path.owner, abandon_on_cancel=True)
 
-    def with_stem(self, stem: str) -> Path:
-        return Path(self._path.with_name(stem + self._path.suffix))
+    def __truediv__(self, other: str | PathLike[str]) -> Path:
+        return Path(self._path / other)
 
-    def with_suffix(self, suffix: str) -> Path:
-        return Path(self._path.with_suffix(suffix))
+    def as_uri(self) -> str:
+        return self._path.as_uri()
+
+    def glob(self, pattern: str) -> AsyncIterator[Path]:
+        gen = self._path.glob(pattern)
+        return _PathIterator(gen)
+
+    async def samefile(self, other_path: str | PathLike[str]) -> bool:
+        if isinstance(other_path, Path):
+            other_path = other_path._path
+
+        return await to_thread.run_sync(
+            self._path.samefile, other_path, abandon_on_cancel=True
+        )
+
+    @classmethod
+    async def home(cls) -> Path:
+        home_path = await to_thread.run_sync(pathlib.Path.home)
+        return cls(home_path)
+
+    async def rmdir(self) -> None:
+        await to_thread.run_sync(self._path.rmdir)
+
+    async def resolve(self, strict: bool = False) -> Path:
+        func = partial(self._path.resolve, strict=strict)
+        return Path(await to_thread.run_sync(func, abandon_on_cancel=True))
+
+    def __repr__(self) -> str:
+        return f"{self.__class__.__name__}({self.as_posix()!r})"
+
+    async def chmod(self, mode: int, *, follow_symlinks: bool = True) -> None:
+        func = partial(os.chmod, follow_symlinks=follow_symlinks)
+        return await to_thread.run_sync(func, self._path, mode)
+
+    @property
+    def suffixes(self) -> list[str]:
+        return self._path.suffixes
+
+    def rglob(self, pattern: str) -> AsyncIterator[Path]:
+        gen = self._path.rglob(pattern)
+        return _PathIterator(gen)
+
+    async def expanduser(self) -> Path:
+        return Path(
+            await to_thread.run_sync(self._path.expanduser, abandon_on_cancel=True)
+        )
 
     def with_segments(self, *pathsegments: str | PathLike[str]) -> Path:
         return Path(*pathsegments)
 
-    async def write_bytes(self, data: bytes) -> int:
-        return await to_thread.run_sync(self._path.write_bytes, data)
+    def __le__(self, other: pathlib.PurePath | Path) -> bool:
+        target = other._path if isinstance(other, Path) else other
+        return self._path.__le__(target)
+
+    def as_posix(self) -> str:
+        return self._path.as_posix()
+
+    @property
+    def suffix(self) -> str:
+        return self._path.suffix
+
+    async def replace(self, target: str | pathlib.PurePath | Path) -> Path:
+        if isinstance(target, Path):
+            target = target._path
+
+        await to_thread.run_sync(self._path.replace, target)
+        return Path(target)
+
+    def iterdir(self) -> AsyncIterator[Path]:
+        gen = self._path.iterdir()
+        return _PathIterator(gen)
+
+    async def rename(self, target: str | pathlib.PurePath | Path) -> Path:
+        if isinstance(target, Path):
+            target = target._path
+
+        await to_thread.run_sync(self._path.rename, target)
+        return Path(target)
+
+    def __init__(self, *args: str | PathLike[str]) -> None:
+        self._path: Final[pathlib.Path] = pathlib.Path(*args)
+
+    @overload
+    async def open(
+        self,
+        mode: OpenBinaryMode,
+        buffering: int = ...,
+        encoding: str | None = ...,
+        errors: str | None = ...,
+        newline: str | None = ...,
+    ) -> AsyncFile[bytes]: ...
+
+    async def is_socket(self) -> bool:
+        return await to_thread.run_sync(self._path.is_socket, abandon_on_cancel=True)
+
+    async def lchmod(self, mode: int) -> None:
+        await to_thread.run_sync(self._path.lchmod, mode)
+
+    @property
+    def parent(self) -> Path:
+        return Path(self._path.parent)
 
     async def write_text(
         self,
@@ -650,6 +443,213 @@ class Path:
                 return fp.write(data)
 
         return await to_thread.run_sync(sync_write_text)
+
+    def __hash__(self) -> int:
+        return self._path.__hash__()
+
+    async def is_dir(self) -> bool:
+        return await to_thread.run_sync(self._path.is_dir, abandon_on_cancel=True)
+
+    @property
+    def drive(self) -> str:
+        return self._path.drive
+
+    async def is_junction(self) -> bool:
+        return await to_thread.run_sync(self._path.is_junction)
+
+    @overload
+    async def open(
+        self,
+        mode: OpenTextMode = ...,
+        buffering: int = ...,
+        encoding: str | None = ...,
+        errors: str | None = ...,
+        newline: str | None = ...,
+    ) -> AsyncFile[str]: ...
+
+    @property
+    def parents(self) -> Sequence[Path]:
+        return tuple(Path(p) for p in self._path.parents)
+
+    async def touch(self, mode: int = 0o666, exist_ok: bool = True) -> None:
+        await to_thread.run_sync(self._path.touch, mode, exist_ok)
+
+    async def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
+        func = partial(os.stat, follow_symlinks=follow_symlinks)
+        return await to_thread.run_sync(func, self._path, abandon_on_cancel=True)
+
+    @property
+    def anchor(self) -> str:
+        return self._path.anchor
+
+    def joinpath(self, *args: str | PathLike[str]) -> Path:
+        return Path(self._path.joinpath(*args))
+
+    async def is_file(self) -> bool:
+        return await to_thread.run_sync(self._path.is_file, abandon_on_cancel=True)
+
+    async def read_bytes(self) -> bytes:
+        return await to_thread.run_sync(self._path.read_bytes)
+
+    def __lt__(self, other: pathlib.PurePath | Path) -> bool:
+        target = other._path if isinstance(other, Path) else other
+        return self._path.__lt__(target)
+
+    def with_stem(self, stem: str) -> Path:
+        return Path(self._path.with_name(stem + self._path.suffix))
+
+    @property
+    def stem(self) -> str:
+        return self._path.stem
+
+    @property
+    def parts(self) -> tuple[str, ...]:
+        return self._path.parts
+
+    async def is_char_device(self) -> bool:
+        return await to_thread.run_sync(
+            self._path.is_char_device, abandon_on_cancel=True
+        )
+
+    def is_reserved(self) -> bool:
+        return self._path.is_reserved()
+
+    def __rtruediv__(self, other: str | PathLike[str]) -> Path:
+        return Path(other) / self
+
+    async def absolute(self) -> Path:
+        path = await to_thread.run_sync(self._path.absolute)
+        return Path(path)
+
+    def with_suffix(self, suffix: str) -> Path:
+        return Path(self._path.with_suffix(suffix))
+
+    async def is_block_device(self) -> bool:
+        return await to_thread.run_sync(
+            self._path.is_block_device, abandon_on_cancel=True
+        )
+
+    def __bytes__(self) -> bytes:
+        return self._path.__bytes__()
+
+    async def hardlink_to(
+        self, target: str | bytes | PathLike[str] | PathLike[bytes]
+    ) -> None:
+        if isinstance(target, Path):
+            target = target._path
+
+        await to_thread.run_sync(os.link, target, self)
+
+    async def is_fifo(self) -> bool:
+        return await to_thread.run_sync(self._path.is_fifo, abandon_on_cancel=True)
+
+    @property
+    def name(self) -> str:
+        return self._path.name
+
+    async def open(
+        self,
+        mode: str = "r",
+        buffering: int = -1,
+        encoding: str | None = None,
+        errors: str | None = None,
+        newline: str | None = None,
+    ) -> AsyncFile[Any]:
+        fp = await to_thread.run_sync(
+            self._path.open, mode, buffering, encoding, errors, newline
+        )
+        return AsyncFile(fp)
+
+    async def lstat(self) -> os.stat_result:
+        return await to_thread.run_sync(self._path.lstat, abandon_on_cancel=True)
+
+    def __fspath__(self) -> str:
+        return self._path.__fspath__()
+
+    async def group(self) -> str:
+        return await to_thread.run_sync(self._path.group, abandon_on_cancel=True)
+
+    def with_name(self, name: str) -> Path:
+        return Path(self._path.with_name(name))
+
+    def __eq__(self, other: object) -> bool:
+        target = other._path if isinstance(other, Path) else other
+        return self._path.__eq__(target)
+
+    def __str__(self) -> str:
+        return self._path.__str__()
+
+    @property
+    def root(self) -> str:
+        return self._path.root
+
+    def is_relative_to(self, other: str | PathLike[str]) -> bool:
+        try:
+            self.relative_to(other)
+            return True
+        except ValueError:
+            return False
+
+    def is_absolute(self) -> bool:
+        return self._path.is_absolute()
+
+    async def exists(self) -> bool:
+        return await to_thread.run_sync(self._path.exists, abandon_on_cancel=True)
+
+    async def write_bytes(self, data: bytes) -> int:
+        return await to_thread.run_sync(self._path.write_bytes, data)
+
+    async def unlink(self, missing_ok: bool = False) -> None:
+        try:
+            await to_thread.run_sync(self._path.unlink)
+        except FileNotFoundError:
+            if not missing_ok:
+                raise
+
+    async def readlink(self) -> Path:
+        target = await to_thread.run_sync(os.readlink, self._path)
+        return Path(target)
+
+    async def read_text(
+        self, encoding: str | None = None, errors: str | None = None
+    ) -> str:
+        return await to_thread.run_sync(self._path.read_text, encoding, errors)
+
+    async def is_symlink(self) -> bool:
+        return await to_thread.run_sync(self._path.is_symlink, abandon_on_cancel=True)
+
+    def __ge__(self, other: pathlib.PurePath | Path) -> bool:
+        target = other._path if isinstance(other, Path) else other
+        return self._path.__ge__(target)
+
+    def __gt__(self, other: pathlib.PurePath | Path) -> bool:
+        target = other._path if isinstance(other, Path) else other
+        return self._path.__gt__(target)
+
+    async def is_mount(self) -> bool:
+        return await to_thread.run_sync(
+            os.path.ismount, self._path, abandon_on_cancel=True
+        )
+
+    async def mkdir(
+        self, mode: int = 0o777, parents: bool = False, exist_ok: bool = False
+    ) -> None:
+        await to_thread.run_sync(self._path.mkdir, mode, parents, exist_ok)
+
+    async def symlink_to(
+        self,
+        target: str | bytes | PathLike[str] | PathLike[bytes],
+        target_is_directory: bool = False,
+    ) -> None:
+        if isinstance(target, Path):
+            target = target._path
+
+        await to_thread.run_sync(self._path.symlink_to, target, target_is_directory)
+
+    @classmethod
+    async def cwd(cls) -> Path:
+        path = await to_thread.run_sync(pathlib.Path.cwd)
+        return cls(path)
 
 
 PathLike.register(Path)
