@@ -226,14 +226,14 @@ else:
             if self._state is _State.INITIALIZED:
                 return
             if self._loop_factory is None:
+                self._loop = self._loop_factory()
+            else:
                 self._loop = events.new_event_loop()
                 if not self._set_event_loop:
                     # Call set_event_loop only once to avoid calling
                     # attach_loop multiple times on child watchers
                     events.set_event_loop(self._loop)
                     self._set_event_loop = True
-            else:
-                self._loop = self._loop_factory()
             if self._debug is not None:
                 self._loop.set_debug(self._debug)
             self._context = contextvars.copy_context()
