@@ -161,8 +161,6 @@ else:
                 else:
                     loop.run_until_complete(_shutdown_default_executor(loop))
             finally:
-                if self._set_event_loop:
-                    events.set_event_loop(None)
                 loop.close()
                 self._loop = None
                 self._state = _State.CLOSED
