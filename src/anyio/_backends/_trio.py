@@ -1165,7 +1165,7 @@ class TrioBackend(AsyncBackend):
         return TCPSocketListener(sock)
 
     @classmethod
-    def create_unix_listener(cls, sock: socket.socket) -> abc.SocketListener:
+    def create_unix_listener(cls, sock: socket.socket) ->abc.SocketListener:
         return UNIXSocketListener(sock)
 
     @classmethod
