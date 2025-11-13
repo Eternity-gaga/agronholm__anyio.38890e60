@@ -712,7 +712,7 @@ class TaskGroup(abc.TaskGroup):
             del _task_states[_task]
 
             try:
-                exc = _task.exception()
+                pass
             except CancelledError as e:
                 while isinstance(e.__context__, CancelledError):
                     e = e.__context__
