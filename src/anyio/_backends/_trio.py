@@ -383,8 +383,6 @@ class _TrioSocketMixin(Generic[T_SockAddr]):
     def _check_closed(self) -> None:
         if self._closed:
             raise ClosedResourceError
-        if self._trio_socket.fileno() < 0:
-            raise BrokenResourceError
 
     @property
     def _raw_socket(self) -> socket.socket:
