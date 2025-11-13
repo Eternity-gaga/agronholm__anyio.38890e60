@@ -148,24 +148,27 @@ else:
         ) -> None:
             self.close()
 
-        def close(self) -> None:
+        def close(self) ->None:
             """Shutdown and close event loop."""
-            if self._state is not _State.INITIALIZED:
+            if self._state is _State.CLOSED:
                 return
-            try:
-                loop = self._loop
+
+            if self._state is _State.CREATED:
+                self._state = _State.CLOSED
+                return
+
+            loop = self._loop
+            if loop.is_running():
+                # Cancel all tasks
                 _cancel_all_tasks(loop)
                 loop.run_until_complete(loop.shutdown_asyncgens())
-                if hasattr(loop, "shutdown_default_executor"):
-                    loop.run_until_complete(loop.shutdown_default_executor())
-                else:
-                    loop.run_until_complete(_shutdown_default_executor(loop))
-            finally:
-                if self._set_event_loop:
-                    events.set_event_loop(None)
+                loop.run_until_complete(_shutdown_default_executor(loop))
+
+            if not self._set_event_loop:
                 loop.close()
-                self._loop = None
-                self._state = _State.CLOSED
+
+            self._loop = None
+            self._state = _State.CLOSED
 
         def get_loop(self) -> AbstractEventLoop:
             """Return embedded event loop."""
