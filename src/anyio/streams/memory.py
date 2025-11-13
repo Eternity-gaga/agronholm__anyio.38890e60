@@ -38,11 +38,13 @@ class MemoryObjectItemReceiver(Generic[T_Item]):
     task_info: TaskInfo = field(init=False, default_factory=get_current_task)
     item: T_Item = field(init=False)
 
-    def __repr__(self) -> str:
-        # When item is not defined, we get following error with default __repr__:
-        # AttributeError: 'MemoryObjectItemReceiver' object has no attribute 'item'
-        item = getattr(self, "item", None)
-        return f"{self.__class__.__name__}(task_info={self.task_info}, item={item!r})"
+    def __repr__(self) ->str:
+        """Return a string representation of the receiver."""
+        has_item = hasattr(self, 'item')
+        return (
+            f'<{self.__class__.__name__} task_id={self.task_info.id} '
+            f'item={"set" if has_item else "not set"}>'
+        )
 
 
 @dataclass(eq=False)
