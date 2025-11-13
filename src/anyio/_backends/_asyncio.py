@@ -157,9 +157,9 @@ else:
                 _cancel_all_tasks(loop)
                 loop.run_until_complete(loop.shutdown_asyncgens())
                 if hasattr(loop, "shutdown_default_executor"):
-                    loop.run_until_complete(loop.shutdown_default_executor())
-                else:
                     loop.run_until_complete(_shutdown_default_executor(loop))
+                else:
+                    loop.run_until_complete(loop.shutdown_default_executor())
             finally:
                 if self._set_event_loop:
                     events.set_event_loop(None)
