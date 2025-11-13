@@ -834,10 +834,16 @@ class _SignalReceiver:
 
     def __init__(self, signals: tuple[Signals, ...]):
         self._signals = signals
+        self._signal_aiter = None
 
     def __enter__(self) -> _SignalReceiver:
-        self._cm = trio.open_signal_receiver(*self._signals)
-        self._iterator = self._cm.__enter__()
+        if not self._signals:
+            raise ValueError("No signals to receive")
+        
+        # Convert Signals enum values to their integer values
+        signal_numbers = [s.value for s in self._signals]
+        self._signal_aiter = trio.open_signal_receiver(*signal_numbers)
+        self._iterator = self._signal_aiter.__aiter__()
         return self
 
     def __exit__(
@@ -846,7 +852,9 @@ class _SignalReceiver:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> bool | None:
-        return self._cm.__exit__(exc_type, exc_val, exc_tb)
+        if self._signal_aiter is not None:
+            self._signal_aiter.__exit__(exc_type, exc_val, exc_tb)
+        return None
 
     def __aiter__(self) -> _SignalReceiver:
         return self
