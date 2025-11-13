@@ -37,7 +37,7 @@ class TypedAttributeProvider:
     """Base class for classes that wish to provide typed extra attributes."""
 
     @property
-    def extra_attributes(self) -> Mapping[T_Attr, Callable[[], T_Attr]]:
+    def extra_attributes(self) ->Mapping[T_Attr, Callable[[], T_Attr]]:
         """
         A mapping of the extra attributes to callables that return the corresponding
         values.
