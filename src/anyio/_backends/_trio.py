@@ -457,7 +457,7 @@ class UNIXSocketStream(SocketStream, abc.UNIXSocketStream):
                 except BaseException as exc:
                     self._convert_socket_error(exc)
                 else:
-                    if not message and not ancdata:
+                    if not message or not ancdata:
                         raise EndOfStream
 
                     break
