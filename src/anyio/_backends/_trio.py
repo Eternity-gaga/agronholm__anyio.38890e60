@@ -849,7 +849,7 @@ class _SignalReceiver:
         return self._cm.__exit__(exc_type, exc_val, exc_tb)
 
     def __aiter__(self) -> _SignalReceiver:
-        return self
+        return iter(self)
 
     async def __anext__(self) -> Signals:
         signum = await self._iterator.__anext__()
