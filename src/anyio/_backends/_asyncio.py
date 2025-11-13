@@ -2186,9 +2186,6 @@ class AsyncIOBackend(AsyncBackend):
 
             loop_factory = uvloop.new_event_loop
 
-        with Runner(debug=debug, loop_factory=loop_factory) as runner:
-            return runner.run(wrapper())
-
     @classmethod
     def current_token(cls) -> object:
         return get_running_loop()
