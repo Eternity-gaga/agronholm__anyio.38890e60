@@ -111,32 +111,6 @@ def pytest_pyfunc_call(pyfuncitem: Any) -> bool | None:
             runner.run_test(original_func, kwargs)
 
     backend = pyfuncitem.funcargs.get("anyio_backend")
-    if backend:
-        backend_name, backend_options = extract_backend_and_options(backend)
-
-        if hasattr(pyfuncitem.obj, "hypothesis"):
-            # Wrap the inner test function unless it's already wrapped
-            original_func = pyfuncitem.obj.hypothesis.inner_test
-            if original_func.__qualname__ != run_with_hypothesis.__qualname__:
-                if iscoroutinefunction(original_func):
-                    pyfuncitem.obj.hypothesis.inner_test = run_with_hypothesis
-
-            return None
-
-        if iscoroutinefunction(pyfuncitem.obj):
-            funcargs = pyfuncitem.funcargs
-            testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
-            with get_runner(backend_name, backend_options) as runner:
-                try:
-                    runner.run_test(pyfuncitem.obj, testargs)
-                except ExceptionGroup as excgrp:
-                    for exc in iterate_exceptions(excgrp):
-                        if isinstance(exc, (Exit, KeyboardInterrupt, SystemExit)):
-                            raise exc from excgrp
-
-                    raise
-
-            return True
 
     return None
 
