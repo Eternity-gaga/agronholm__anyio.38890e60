@@ -568,7 +568,8 @@ class CancelScope(BaseCancelScope):
                 self._deliver_cancellation(self)
 
     @property
-    def deadline(self) -> float:
+    def deadline(self) ->float:
+        """Return the current deadline for this cancel scope."""
         return self._deadline
 
     @deadline.setter
