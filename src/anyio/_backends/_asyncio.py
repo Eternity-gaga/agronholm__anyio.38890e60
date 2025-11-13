@@ -468,8 +468,6 @@ class CancelScope(BaseCancelScope):
         if self._cancelling is not None:
             while self._cancel_calls:
                 self._cancel_calls -= 1
-                if self._host_task.uncancel() <= self._cancelling:
-                    return True
 
         self._cancel_calls = 0
         return f"Cancelled by cancel scope {id(self):x}" in cancelled_exc.args
