@@ -419,13 +419,13 @@ class BlockingPortalProvider:
 
     def __enter__(self) -> BlockingPortal:
         with self._lock:
+            self._leases += 1
             if self._portal_cm is None:
                 self._portal_cm = start_blocking_portal(
                     self.backend, self.backend_options
                 )
                 self._portal = self._portal_cm.__enter__()
 
-            self._leases += 1
             return self._portal
 
     def __exit__(
