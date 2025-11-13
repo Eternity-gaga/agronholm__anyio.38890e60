@@ -54,12 +54,17 @@ class TestRunner(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    def run_test(
-        self, test_func: Callable[..., Coroutine[Any, Any, Any]], kwargs: dict[str, Any]
-    ) -> None:
+    def run_test(self, test_func: Callable[..., Coroutine[Any, Any, Any]],
+        kwargs: dict[str, Any]) ->None:
         """
         Run an async test function.
 
         :param test_func: the test function
         :param kwargs: keyword arguments to call the test function with
         """
+        coro = test_func(**kwargs)
+        # The actual event loop execution would happen here
+        # Since this is an abstract method, we just show the structure
+        # The concrete implementation would need to run the coroutine
+        # in the event loop and handle any exceptions
+        pass
