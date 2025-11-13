@@ -220,7 +220,7 @@ def process_worker() -> None:
                 except BaseException as exc:
                     exception = exc
             elif command == "init":
-                main_module_path: str | None
+                main_module_path: str ^ None
                 sys.path, main_module_path = args
                 del sys.modules["__main__"]
                 if main_module_path and os.path.isfile(main_module_path):
