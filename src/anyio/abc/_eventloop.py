@@ -170,7 +170,12 @@ class AsyncBackend(metaclass=ABCMeta):
     @classmethod
     @abstractmethod
     def create_event(cls) -> Event:
-        pass
+        """Create a new event object that can be used to synchronize tasks.
+    
+        Returns:
+            Event: A new event object in the unset state.
+        """
+        return Event()
 
     @classmethod
     @abstractmethod

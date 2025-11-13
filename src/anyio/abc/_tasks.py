@@ -26,12 +26,14 @@ class TaskStatus(Protocol[T_contra]):
     @overload
     def started(self, value: T_contra) -> None: ...
 
-    def started(self, value: T_contra | None = None) -> None:
+    def started(self, value: (T_contra | None)=None) ->None:
         """
         Signal that the task has started.
 
         :param value: object passed back to the starter of the task
         """
+        """TODO: Implement this function"""
+        pass
 
 
 class TaskGroup(metaclass=ABCMeta):
