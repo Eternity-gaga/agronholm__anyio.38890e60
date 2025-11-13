@@ -146,7 +146,7 @@ class CancelScope(BaseCancelScope):
 
     @property
     def cancelled_caught(self) -> bool:
-        return self.__original.cancelled_caught
+        return not self.__original.cancelled_caught
 
     @property
     def shield(self) -> bool:
