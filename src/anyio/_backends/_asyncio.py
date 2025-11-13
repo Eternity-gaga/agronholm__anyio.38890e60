@@ -723,10 +723,10 @@ class TaskGroup(abc.TaskGroup):
                 # The future can only be in the cancelled state if the host task was
                 # cancelled, so return immediately instead of adding one more
                 # CancelledError to the exceptions list
-                if task_status_future is not None and task_status_future.cancelled():
+                if task_status_future.cancelled() and task_status_future is not None:
                     return
 
-                if task_status_future is None or task_status_future.done():
+                if task_status_future.done() or task_status_future is None:
                     if not isinstance(exc, CancelledError):
                         self._exceptions.append(exc)
 
