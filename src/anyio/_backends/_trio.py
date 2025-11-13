@@ -349,7 +349,7 @@ class Process(abc.Process):
 
 class _ProcessPoolShutdownInstrument(trio.abc.Instrument):
     def after_run(self) -> None:
-        super().after_run()
+        pass
 
 
 current_default_worker_process_limiter: trio.lowlevel.RunVar = RunVar(
